@@ -36,12 +36,15 @@ Optional: +8 GB DDR4 ($25.95) for 16 GB total.
 
 Name: MI25 is Vega 10, Vega is the brightest star in Lyra. Hostname `lyra`.
 
+Location: Vignesh's dorm, Mosher Hall, Texas A&M, built with his roommate Krish. Shared living space, so the noise bar is strict. Power cap decided: 140 W (~47% of the MI25's 300 W rating), not the spec's 170 W.
+
 ## Software plan
 
 - Ubuntu Server 24.04, in-kernel amdgpu + Mesa RADV Vulkan. ROCm dropped MI25, so no CUDA/ROCm: no PyTorch, fine-tuning or vLLM.
 - llama.cpp with `GGML_VULKAN=ON`, one `llama-server` per GPU (OpenAI-compatible). llama-swap optional.
 - GPU 0 (slot 1): `:8080` worker model (9-20B, e.g. GPT-OSS-20B MoE ~55 tok/s at 170 W). GPU 1 (slot 3): `:8081` router model (4B, ~50 tok/s).
-- Access over Tailscale with `--api-key`. No internet-facing ports.
+- Access over Tailscale with `--api-key`. No router ports opened.
+- Friend access (added 2026-11-17): unique HTTPS link via Tailscale Funnel to a gateway (Open WebUI for chat, LiteLLM for API keys). Per-person credentials generated and revoked at will, rate-limited. Funnel is the only public entry point. Check TAMU network rules on hosting a public endpoint from the dorm.
 - systemd services, 170 W cap at boot via `power1_cap`, fan script ramps duct fans from GPU temp.
 
 ## Known risks
@@ -56,7 +59,28 @@ Name: MI25 is Vega 10, Vega is the brightest star in Lyra. Hostname `lyra`.
 
 BIOS with one card, Ubuntu, one-card thermal test, card 2 + duct, llama.cpp (Vulkan), models, services + power cap + fan script, Tailscale, test from laptop.
 
+## Status (2026-11-17)
+
+Purchases on hold. Krish's old motherboard, CPU and RAM may replace the board bundle (models not yet known). CPU and RAM are expected to be usable and at least i3-8100 / 8 GB tier. Buy a board only if his fails these checks:
+
+- mATX. The A3-mATX case does not take ATX.
+- Two full-length x16 slots with one slot between them (positions 1 and 3), so two dual-slot cards fit.
+- Above 4G Decoding in BIOS (MI25s need it; older boards may lack it).
+- Video output from the CPU, or a spare GPU for setup. MI25s have no display outputs.
+- AC power-loss restore (Always On).
+- Any replacement board must match his CPU socket and RAM type (DDR3 vs DDR4).
+
+## Review suggestions (2026-11-17, not yet decided)
+
+- Swap the ~15-year-old M1000 for a modern used 750-850 W 80+ Gold PSU.
+- Test Linux fan control (it87 driver) on day one; fallback is a fixed BIOS fan speed.
+- With tax, RAM, paste and a power meter, the original build lands at ~$499-515.
+
 ## Open work
 
-- Duct CAD (two-channel, covers both card ends).
+- Duct CAD (two-channel, covers both card ends). Design from measured parts, not spec sheets.
 - Setup script.
+
+## Repo
+
+- `README.md`: public overview. Schematic image cropped from spec page 2 into `docs/images/`.
