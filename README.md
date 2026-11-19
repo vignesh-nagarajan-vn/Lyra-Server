@@ -10,7 +10,7 @@ Lyra is a compact AI server I'm building with my roommate Krish in our dorm in M
 
 ![Lyra build schematic](docs/images/lyra-build-schematic.png)
 
-Two passive AMD Radeon Instinct MI25 cards (16 GB HBM2 each, 32 GB total) sit in a Lian Li A3-mATX Wood case. A 3D-printed duct with a divider feeds each card its own airflow channel. Full parts list, prices and risks: [Lyra AI Box Specification v1](docs/Lyra%20AI%20Box%20Specification%20v1.pdf).
+Two passive AMD Radeon Instinct MI25 cards (16 GB HBM2 each, 32 GB total) sit in a Lian Li A3-mATX Wood case. A 3D-printed duct with a divider feeds each card its own airflow channel. Full parts list, prices and risks: [Lyra AI Box Specification v2](docs/Lyra%20AI%20Box%20Specification%20v2.pdf). Earlier versions are in [docs/archive-specs](docs/archive-specs/).
 
 ```mermaid
 flowchart LR
