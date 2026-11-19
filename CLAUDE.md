@@ -19,20 +19,18 @@ A home AI server, reached from Vignesh's laptop, that offloads AI workloads and 
 
 ## Current spec: v2 (2026-11-19)
 
-Full spec: [docs/Lyra AI Box Specification v2.pdf](docs/Lyra%20AI%20Box%20Specification%20v2.pdf). Prices are live eBay, checked 2026-11-17 (PSU 2026-11-19). v2 swaps the PSU and uses the 140 W cap. Old versions go in `docs/archive-specs/`.
+Full spec: [docs/Lyra AI Box Specification v2.pdf](docs/Lyra%20AI%20Box%20Specification%20v2.pdf). Prices are live eBay, checked 2026-11-17 (PSU 2026-11-19). v2 swaps the PSU, uses Krish's board, CPU and RAM, and the 140 W cap. Old versions go in `docs/archive-specs/`.
 
 | Part | Choice | Price |
 |---|---|---|
 | GPUs | 2x AMD Radeon Instinct MI25 16 GB HBM2 (used, passive) | $149.98 |
-| Board/CPU/RAM | Gigabyte B360M DS3H + i3-8100 + 8 GB DDR4 + stock cooler | $95.00 (offer $80, max $88) |
+| Board/CPU/RAM | From Krish: his old, functional board, CPU and 16 GB DDR4 (models TBD) | $0.00 |
 | PSU | Corsair TX750M 750 W Gold, used, all cables, 4x 6+2-pin (offer $38, max $40). Backup: EVGA SuperNOVA 750 G2, Houston, $47.60 shipped, no returns, confirm cables | $44.99 |
 | Case | Lian Li A3-mATX-WD, black/wood, 26.3 L | $89.99 |
 | SSD | SanDisk Z400s 256 GB, used | $24.95 |
 | Fans | ARCTIC P12 Pro PST 5-pack: 2 in series on duct, 1 rear, 2 side | $24.59 |
 | Other | IEC C13 cord $5.99, 3D-printed split GPU duct ~$3 | ~$9 |
-| **Total** | | **$438.49** ($423.49 with board offer) |
-
-Optional: +8 GB DDR4 ($25.95) for 16 GB total.
+| **Total** | | **$343.49** |
 
 Name: MI25 is Vega 10, Vega is the brightest star in Lyra. Hostname `lyra`.
 
@@ -65,7 +63,7 @@ Log every buy in [docs/purchases.md](docs/purchases.md): date, seller, item/ship
 
 ## Status (2026-11-19)
 
-GPU 1 of 2 bought 2026-11-18 ($81.18 paid). Rest of the build on hold. Krish's old motherboard, CPU and RAM may replace the board bundle (models not yet known). CPU and RAM are expected to be usable and at least i3-8100 / 8 GB tier. Buy a board only if his fails these checks:
+GPU 1 of 2 bought 2026-11-18 ($81.18 paid). Rest of the build on hold. Krish is providing his old, functional motherboard, CPU and 16 GB DDR4 (models not yet known). Check them against these (also in the spec); buy a B360M DS3H + i3-8100 bundle only if his board fails:
 
 - mATX. The A3-mATX case does not take ATX.
 - Two full-length x16 slots with one slot between them (positions 1 and 3), so two dual-slot cards fit.
