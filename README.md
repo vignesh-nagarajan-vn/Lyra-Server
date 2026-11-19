@@ -4,7 +4,7 @@ Lyra is a compact AI server I'm building with my roommate Krish in our dorm in M
 
 - **Naming:** each MI25 runs a Vega 10 chip, and Vega is the brightest star in the constellation Lyra.
 - **Criteria:** cheap (<$500), capable (24/7 split workflow on separate GPUs), compact, quiet, aesthetic
-- **Status:** planning, with purchases on hold while I check whether Krish's old motherboard, CPU and RAM can replace the planned board bundle.
+- **Status:** first MI25 bought ([purchase log](docs/purchases.md)); the rest is on hold while I check whether Krish's old motherboard, CPU and RAM can replace the planned board bundle.
 
 ## Schematic
 

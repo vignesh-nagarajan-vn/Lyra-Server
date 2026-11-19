@@ -59,9 +59,13 @@ Location: Vignesh's dorm, Mosher Hall, Texas A&M, built with his roommate Krish.
 
 BIOS with one card, Ubuntu, one-card thermal test, card 2 + duct, llama.cpp (Vulkan), models, services + power cap + fan script, Tailscale, test from laptop.
 
-## Status (2026-11-17)
+## Purchases
 
-Purchases on hold. Krish's old motherboard, CPU and RAM may replace the board bundle (models not yet known). CPU and RAM are expected to be usable and at least i3-8100 / 8 GB tier. Buy a board only if his fails these checks:
+Log every buy in [docs/purchases.md](docs/purchases.md): date, seller, item/shipping/tax, total paid. Cashback and promo credits go in its Pending credits table and are never subtracted from paid totals. Keep order numbers out of the repo (public on GitHub).
+
+## Status (2026-11-19)
+
+GPU 1 of 2 bought 2026-11-18 ($81.18 paid). Rest of the build on hold. Krish's old motherboard, CPU and RAM may replace the board bundle (models not yet known). CPU and RAM are expected to be usable and at least i3-8100 / 8 GB tier. Buy a board only if his fails these checks:
 
 - mATX. The A3-mATX case does not take ATX.
 - Two full-length x16 slots with one slot between them (positions 1 and 3), so two dual-slot cards fit.
