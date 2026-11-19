@@ -19,7 +19,7 @@ A home AI server, reached from Vignesh's laptop, that offloads AI workloads and 
 
 ## Current spec: v2 (2026-11-19)
 
-Full spec: [docs/Lyra AI Box Specification v2.pdf](docs/Lyra%20AI%20Box%20Specification%20v2.pdf). Prices are live eBay, checked 2026-11-17 (PSU and case 2026-11-19; case from Newegg). v2 swaps the PSU and case, uses Krish's board, CPU and RAM, and the 140 W cap. Old versions go in `docs/archive-specs/`.
+Full spec: [docs/lyra-spec-v2.pdf](docs/lyra-spec-v2.pdf). Prices are live eBay, checked 2026-11-17 (PSU and case 2026-11-19; case from Newegg). v2 swaps the PSU and case, uses Krish's board, CPU and RAM, and the 140 W cap. Old versions go in `docs/archive-specs/`.
 
 | Part | Choice | Price |
 |---|---|---|
@@ -84,4 +84,6 @@ GPU 1 of 2 bought 2026-11-18 ($81.18 paid). Rest of the build on hold. Krish is 
 
 ## Repo
 
-- `README.md`: public overview. Schematic image cropped from spec page 2 into `docs/images/` (labels updated for v2).
+- `README.md`: public overview.
+- Specs are named `lyra-spec-vN.pdf`.
+- Schematic: `docs/images/lyra-build-schematic.svg` is the source (to scale, seen through the glass side, front on the right). Its PNG is used in the README and on spec page 2.
