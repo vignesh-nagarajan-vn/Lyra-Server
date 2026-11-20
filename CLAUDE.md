@@ -26,7 +26,7 @@ Full spec: [docs/lyra-spec-v2.pdf](docs/lyra-spec-v2.pdf). Prices are live eBay,
 | GPUs | 2x AMD Radeon Instinct MI25 16 GB HBM2 (used, passive) | $149.98 |
 | Board/CPU/RAM | From Krish: his old, functional board, CPU and 16 GB DDR4 (models TBD) | $0.00 |
 | PSU | Corsair TX750M 750 W Gold, used, all cables, 4x 6+2-pin (offer $38, max $40). Backup: EVGA SuperNOVA 750 G2, Houston, $47.60 shipped, no returns, confirm cables | $44.99 |
-| Case | Cooler Master Q300L V3 (Newegg, $39.98 + $0.99 shipping), 38.1 L, 366 mm GPU, bottom PSU up to 200 mm, 140 mm rear fan included | $40.97 |
+| Case | Cooler Master Q300L V3 (Newegg, $39.98 + $0.99 shipping), 34.5 L (386 x 230 x 389 mm), 366 mm GPU, bottom PSU up to 200 mm, 140 mm rear fan included | $40.97 |
 | SSD | SanDisk Z400s 256 GB, used | $24.95 |
 | Fans | ARCTIC P12 Pro PST 5-pack: 2 in series on duct, 2 top exhaust, 1 spare | $24.59 |
 | Other | IEC C13 cord $5.99, 3D-printed split GPU duct ~$3 | ~$9 |
