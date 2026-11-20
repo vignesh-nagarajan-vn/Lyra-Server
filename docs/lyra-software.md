@@ -92,7 +92,7 @@ Each run is a fresh Docker container: no network, all capabilities dropped, read
 ### Power, fans and quiet hours
 
 - Sets `power1_cap` per card at start and checks it every tick.
-- Fan duty is the higher of a junction curve and a memory curve, applied to the duct fans' PWM channels.
+- Fan duty is the higher of a junction curve and a memory curve, applied to the duct and top fans' PWM channels.
 - Quiet hours lower the power cap and the fan ceiling. Bulk jobs slow down instead of getting loud.
 - Over the hard limits (junction 100 C or memory 90 C), quiet hours are ignored: fans go to 100% and the cap drops to its minimum.
 - If Linux fan control fails, `[fans] enabled = false` leaves the fans to a fixed BIOS speed and `lyrad` manages power only.

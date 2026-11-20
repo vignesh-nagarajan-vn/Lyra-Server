@@ -18,20 +18,20 @@ A home AI server that any of Vignesh's devices (and friends) can reach to offloa
 - Most important: runs real models in a split workflow: a main worker and a bulk worker on separate GPUs. Claude (or the gateway) does the routing, so no GPU is spent on a router model.
 - Model choice: the most capable models that fit without a real quality loss (native 4-bit or QAT, no aggressive quants).
 
-## Current spec: v2 (2026-11-19)
+## Current spec: v3 (2026-11-20)
 
-Full spec: [docs/lyra-spec-v2.pdf](docs/lyra-spec-v2.pdf). Prices are live eBay, checked 2026-11-17 (PSU and case 2026-11-19; case from Newegg). v2 swaps the PSU and case, uses Krish's board, CPU and RAM, and the 140 W cap. Old versions go in `docs/archive-specs/`.
+Full spec: [docs/lyra-spec-v3.pdf](docs/lyra-spec-v3.pdf), built from [docs/lyra-spec-v3.html](docs/lyra-spec-v3.html) (print to PDF with headless Chrome). Prices checked 2026-11-17 to 2026-11-20: eBay live, Amazon through price trackers (camelcamelcamel). Rule: buy from Amazon when it matches or beats eBay and Newegg, then Newegg; prefer new when it costs about the same as used. v3 adds the current software plan and moves the fans, case and cord to Amazon. Old versions go in `docs/archive-specs/`.
 
 | Part | Choice | Price |
 |---|---|---|
 | GPUs | 2x AMD Radeon Instinct MI25 16 GB HBM2 (used, passive) | $149.98 |
 | Board/CPU/RAM | From Krish: his old, functional board, CPU and 16 GB DDR4 (models TBD) | $0.00 |
 | PSU | Corsair TX750M 750 W Gold, used, all cables, 4x 6+2-pin (offer $38, max $40). Backup: EVGA SuperNOVA 750 G2, Houston, $47.60 shipped, no returns, confirm cables | $44.99 |
-| Case | Cooler Master Q300L V3 (Newegg, $39.98 + $0.99 shipping), 34.5 L (386 x 230 x 389 mm), 366 mm GPU, bottom PSU up to 200 mm, 140 mm rear fan included | $40.97 |
-| SSD | SanDisk Z400s 256 GB, used | $24.95 |
-| Fans | ARCTIC P12 Pro PST 5-pack: 2 in series on duct, 2 top exhaust, 1 spare | $24.59 |
-| Other | IEC C13 cord $5.99, 3D-printed split GPU duct ~$3 | ~$9 |
-| **Total** | | **$294.47** |
+| Case | Cooler Master Q300L V3 (Amazon B0GWK8BPG3, third-party seller; Newegg is $40.97), 34.5 L (386 x 230 x 389 mm), 366 mm GPU, bottom PSU up to 200 mm, 140 mm rear fan included | $40.99 |
+| SSD | SanDisk Z400s 256 GB, used, last unit (backup: any used 256 GB at ~$25 shipped; new 256 GB is $40+). $0 if Micro Center's new-customer free SSD coupon is running (unconfirmed, Houston store) | $24.95 |
+| Fans | ARCTIC P12 Pro PST 5-pack, black, new, Amazon (B0DJDDCG4M, tracker price; confirm at checkout). 2 in series on the duct, 2 top exhaust, 1 spare. Plus the case's 140 mm rear exhaust | $18.09 |
+| Other | Amazon Basics 6 ft C13 cord (B072BYGKZZ) $5.55, 3D-printed split GPU duct ~$3 | ~$8.55 |
+| **Total** | | **$287.55** |
 
 Name: MI25 is Vega 10, Vega is the brightest star in Lyra. Hostname `lyra`.
 
@@ -135,9 +135,11 @@ Lyra-Server/
 │   ├── lyra-software.md               lyrad and lyrac design
 │   ├── benchmarks.md                  GPU 0 go/no-go procedure and results
 │   ├── purchases.md                   purchase log and credits
-│   ├── lyra-spec-v2.pdf               current spec (software page is stale until v3)
+│   ├── lyra-spec-v3.pdf               current spec: parts, prices, risks, software
+│   ├── lyra-spec-v3.html              source for the v3 PDF
 │   ├── archive-specs/
-│   │   └── lyra-spec-v1.pdf
+│   │   ├── lyra-spec-v1.pdf
+│   │   └── lyra-spec-v2.pdf
 │   └── images/
 │       ├── lyra-build-schematic.svg   schematic source: to scale, glass side, front on the right
 │       └── lyra-build-schematic.png   render used in the README and spec page 2
@@ -197,4 +199,4 @@ Lyra-Server/
 
 - Tests: `cd software/lyrad && uv sync && uv run pytest`. No GPU, model or Docker needed.
 - On Windows run the CLI as `uv run python -m lyrad.cli`; Application Control blocks the `lyrad.exe` shim.
-- Specs are named `lyra-spec-vN.pdf`; old ones go in `docs/archive-specs/`. Docs win over spec v2's software page until v3.
+- Specs are named `lyra-spec-vN.pdf` with an `.html` source from v3 on; old PDFs go in `docs/archive-specs/`.

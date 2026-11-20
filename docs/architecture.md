@@ -1,6 +1,6 @@
 # Lyra architecture
 
-How Lyra's hardware, models and services fit together. Decided 2026-11-20. Hardware and prices are in the [spec](lyra-spec-v2.pdf); the design of Lyra's own software (`lyrad` and `lyrac`) is in [lyra-software.md](lyra-software.md).
+How Lyra's hardware, models and services fit together. Decided 2026-11-20. Hardware and prices are in the [spec](lyra-spec-v3.pdf); the design of Lyra's own software (`lyrad` and `lyrac`) is in [lyra-software.md](lyra-software.md).
 
 ## Goals
 
@@ -103,7 +103,7 @@ flowchart LR
 
 ## Power, heat and noise
 
-Both cards are capped at 140 W at boot (`power1_cap`; a udev rule lets the `lyra` user write it). `lyrad` ramps the duct fans from GPU temperature and applies quiet hours: a lower cap and fan ceiling at night, since Lyra lives in a shared dorm room. Targets: junction under 95 C, memory under 85 C.
+Both cards are capped at 140 W at boot (`power1_cap`; a udev rule lets the `lyra` user write it). `lyrad` ramps the duct and top fans from GPU temperature and applies quiet hours: a lower cap and fan ceiling at night, since Lyra lives in a shared dorm room. Targets: junction under 95 C, memory under 85 C.
 
 ## Future work
 

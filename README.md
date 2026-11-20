@@ -1,6 +1,6 @@
 # Lyra-Server
 
-Lyra is a compact AI server I'm building with my roommate Krish in our dorm in Mosher Hall at Texas A&M, built around 2 AMD Radeon Instinct MI25 GPUs. Any of my devices, and my friends', can offload or delegate AI work to it over Tailscale, including Claude Code, which hands Lyra tasks as tools and checks the results. It also runs SLM workflows 24/7. Each GPU runs its own model: a main worker (Gemma 4 26B-A4B, a 26B mixture-of-experts) on one card and a bulk worker (Gemma 4 E4B, 4 requests in parallel) on the other, with a small embedding model on the CPU. Each card is power-capped at ~47% of its 300 W rating (140 W) to keep noise and heat down. Token generation is bound by memory bandwidth rather than compute, so the cap keeps most of the performance.
+Lyra is a compact AI server I'm building with my roommate Krish in our dorm in Mosher Hall at Texas A&M, built around 2 AMD Radeon Instinct MI25 GPUs. Any of my devices, and my friends', can offload or delegate AI work to it over Tailscale, including Claude Code, which hands Lyra tasks as tools and checks the results. It also runs SLM workflows 24/7. Each GPU runs its own model: a main worker (Gemma 4 26B-A4B, a 26B mixture-of-experts) on one card and a bulk worker (Gemma 4 E4B, 4 requests in parallel) on the other, with a small embedding model (Qwen3-Embedding-0.6B) on the CPU for search. Each card is power-capped at ~47% of its 300 W rating (140 W) to keep noise and heat down. Token generation is bound by memory bandwidth rather than compute, so the cap keeps most of the performance.
 
 - **Naming:** each MI25 runs a Vega 10 chip, and Vega is the brightest star in the constellation Lyra.
 - **Criteria:** cheap (<$500), capable (24/7 split workflow on separate GPUs), compact, quiet, aesthetic
@@ -10,7 +10,7 @@ Lyra is a compact AI server I'm building with my roommate Krish in our dorm in M
 
 ![Lyra build schematic](docs/images/lyra-build-schematic.png)
 
-Two passive AMD Radeon Instinct MI25 cards (16 GB HBM2 each, 32 GB total) sit in a Cooler Master Q300L V3 case. A 3D-printed duct with a divider feeds each card its own airflow channel. Full parts list, prices and risks: [Lyra spec v2](docs/lyra-spec-v2.pdf). Earlier versions are in [docs/archive-specs](docs/archive-specs/).
+Two passive AMD Radeon Instinct MI25 cards (16 GB HBM2 each, 32 GB total) sit in a Cooler Master Q300L V3 case. A 3D-printed duct with a divider feeds each card its own airflow channel. Full parts list, prices and risks: [Lyra spec v3](docs/lyra-spec-v3.pdf). Earlier versions are in [docs/archive-specs](docs/archive-specs/).
 
 ## Functionality
 
@@ -24,7 +24,7 @@ flowchart LR
         GW["Gateway<br/>LiteLLM keys, Open WebUI"]
         G0["GPU 0<br/>main: Gemma 4 26B-A4B"]
         G1["GPU 1<br/>bulk: Gemma 4 E4B"]
-        E["CPU<br/>embeddings"]
+        E["CPU<br/>embeddings: Qwen3-Embedding-0.6B"]
     end
     CC <--> D
     A <--> GW
@@ -68,7 +68,7 @@ Develop `lyrad` with `uv sync` and `uv run pytest` in `software/lyrad/`. Tests n
 | [Lyra software](docs/lyra-software.md) | Design of `lyrad` (server) and `lyrac` (Claude Code plugin) |
 | [Benchmarks](docs/benchmarks.md) | GPU 0 go/no-go procedure and measured results |
 | [Purchases](docs/purchases.md) | Every part bought, with credits |
-| [Spec v2](docs/lyra-spec-v2.pdf) | Current parts list, prices and risks |
+| [Spec v3](docs/lyra-spec-v3.pdf) | Current parts list, prices, risks and software plan |
 | [Archived specs](docs/archive-specs/) | Earlier spec versions |
 
 ## Repo Roadmap

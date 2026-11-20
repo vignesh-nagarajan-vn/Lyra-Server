@@ -1,6 +1,6 @@
 # Purchases
 
-Every part bought for Lyra. Prices are what was paid, tax included. Spec budget (v2, pre-tax) is $294.47.
+Every part bought for Lyra. Prices are what was paid, tax included. Spec budget (v3, pre-tax) is $287.55.
 
 | Date | Part | Seller | Item | Shipping | Tax | Paid | Notes |
 |---|---|---|---|---|---|---|---|

@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lyra spec v3</title>
+<!-- Source for docs/lyra-spec-v3.pdf. Render: msedge --headless --print-to-pdf=docs/lyra-spec-v3.pdf docs/lyra-spec-v3.html -->
+<style>
+  @page { size: letter; margin: 0.42in 0.45in; }
+  * { box-sizing: border-box; }
+  body { font: 9.4px/1.38 "Segoe UI", Arial, sans-serif; color: #1f2328; margin: 0; }
+  h1 { font-size: 19px; font-weight: 400; margin: 0 0 5px; }
+  h2 { font-size: 13px; margin: 11px 0 5px; }
+  p { margin: 0 0 5px; }
+  a { color: #1a5fd0; text-decoration: none; }
+  code { font: 8.6px Consolas, monospace; background: #f1f3f5; padding: 0 3px; border-radius: 3px; }
+  .sub { color: #59636e; font-size: 11px; margin-bottom: 7px; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 4px; }
+  th { text-align: left; background: #f6f8fa; font-weight: 600; }
+  th, td { border: 1px solid #d8dee4; padding: 3px 5px; vertical-align: top; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  tr.total td { font-weight: 700; border-top: 2px solid #8c959f; }
+  .chg { color: #1a7f37; font-weight: 600; }
+  .callout { border-left: 4px solid #1a5fd0; background: #f3f7fd; padding: 4px 8px; margin: 5px 0 6px; }
+  .warn { border-left-color: #e07b00; background: #fff6ea; }
+  ul { margin: 0; padding-left: 15px; }
+  li { margin-bottom: 2px; }
+  .cards { display: flex; gap: 8px; }
+  .card { flex: 1; border: 1px solid #d8dee4; border-top: 3px solid #1a5fd0; border-radius: 4px; padding: 6px 8px; }
+  .card h3 { font-size: 11px; margin: 0 0 4px; }
+  .card .k { font-size: 8px; color: #59636e; font-weight: 700; letter-spacing: .04em; margin-top: 5px; }
+  .two { display: flex; gap: 12px; }
+  .two > div { flex: 1; }
+  .note { color: #59636e; font-size: 8.6px; }
+  .page2 { break-before: page; }
+  .buildrow { display: flex; gap: 10px; align-items: stretch; margin-bottom: 6px; }
+  .schem { flex: 0 0 59%; border: 1px solid #d8dee4; border-radius: 6px; padding: 4px; display: flex; align-items: center; }
+  .schem img { width: 100%; }
+  .inside { flex: 1; border: 1px solid #d8dee4; border-radius: 6px; padding: 5px 8px; font-size: 8.7px; line-height: 1.32; }
+  .inside h3 { font-size: 11.5px; margin: 0 0 4px; }
+  .inside h4 { font-size: 9.4px; margin: 4px 0 1px; color: #1a5fd0; }
+  .inside p { margin: 0; }
+  .flow { display: flex; align-items: stretch; gap: 6px; margin: 4px 0 6px; }
+  .box { border: 1.5px solid #1a5fd0; border-radius: 6px; padding: 5px 7px; }
+  .box .t { font-weight: 700; margin-bottom: 3px; }
+  .inner { display: flex; gap: 5px; }
+  .gpu { flex: 1; border: 1.5px solid #2da44e; border-radius: 5px; padding: 4px 6px; }
+  .door { flex: 1; border: 1.5px solid #8250df; border-radius: 5px; padding: 4px 6px; }
+  .arrow { align-self: center; color: #59636e; text-align: center; font-size: 9px; }
+</style>
+</head>
+<body>
+
+<h1>Lyra: a compact, quiet AI box (2&times; AMD MI25 in a Cooler Master Q300L)</h1>
+<p><b>Why &ldquo;Lyra&rdquo;:</b> each MI25 runs AMD&rsquo;s <i>Vega 10</i> chip, and Vega is the brightest star in the constellation Lyra. Two Vegas in one small box. Hostname <code>lyra</code>: Claude Code reaches it through the <code>lyrac</code> plugin, and any other tool through <code>http://lyra:4000/v1</code>.</p>
+<div class="sub">Spec v3 (Nov 20, 2026) &middot; prices checked Nov 17&ndash;20 (eBay live, Amazon via price trackers) &middot; shipping included &middot; 34.5 L case &middot; 140 W cap</div>
+
+<table>
+  <tr><th style="width:15%">Part</th><th style="width:30%">Listing (click to open)</th><th>Why / notes</th><th class="num" style="width:8%">Shipped</th></tr>
+  <tr><td>2&times; AMD Radeon Instinct MI25 16 GB</td>
+      <td><a href="https://www.ebay.com/itm/278212490817">MI25 16GB HBM2</a> &middot; animuscompute &middot; $74.99 ea &middot; returns OK</td>
+      <td>Cheapest US listing. Used (datacenter pull). Card 1 bought Nov 18 ($81.18 with tax, $50 promo back). Card 2 still to buy.</td><td class="num">$149.98</td></tr>
+  <tr><td>Board + CPU + 16 GB DDR4</td>
+      <td>From Krish: his old, functional motherboard, CPU and 16 GB DDR4 &middot; models expected Nov 23</td>
+      <td>Free. Must meet the criteria below before the build.</td><td class="num">$0.00</td></tr>
+  <tr><td>Power supply</td>
+      <td><a href="https://www.ebay.com/itm/407349960754">Corsair TX750M (750 W, 80+ Gold, semi-modular)</a> &middot; used, boxed with all cables &middot; 30-day returns &middot; <b>accepts offers</b></td>
+      <td>4&times; 6+2-pin PCIe on 2 cables, one cable per card. Gold efficiency at a ~350&ndash;400 W load and at 24/7 idle.</td><td class="num">$44.99</td></tr>
+  <tr><td>Case</td>
+      <td><a href="https://www.amazon.com/dp/B0GWK8BPG3">Cooler Master Q300L V3 (new)</a> &middot; Amazon</td>
+      <td>34.5 L, 4 slots, 366 mm GPU, mesh front/top, glass side, 140 mm rear exhaust fan included.</td><td class="num">$40.99</td></tr>
+  <tr><td>Boot / model drive</td>
+      <td><a href="https://www.ebay.com/itm/820308106859">SanDisk Z400s 256 GB SSD (used, tested)</a> &middot; free shipping, accepts offers</td>
+      <td>Holds Ubuntu, ~37 GB of models and the Docker images. Last unit; backup: any used 256 GB at ~$25 shipped (e.g. Micron 1100). New 256 GB drives run $40+.</td><td class="num">$24.95</td></tr>
+  <tr><td>Fans &times;5 <span class="chg">(changed)</span></td>
+      <td><a href="https://www.amazon.com/dp/B0DJDDCG4M">ARCTIC P12 Pro PST 5-pack (black, new)</a> &middot; Amazon &middot; ACFAN00307A</td>
+      <td><b>2 on the GPU duct, in series</b> (3000 rpm, high static pressure for the passive fins), <b>2 as top exhaust</b>, 1 spare. Cheaper than two singles.</td><td class="num">$18.09</td></tr>
+  <tr><td>AC power cord</td>
+      <td><a href="https://www.amazon.com/dp/B072BYGKZZ">Amazon Basics 6 ft C13 power cord</a> &middot; Amazon</td>
+      <td>None on hand, so it&rsquo;s included. 18 AWG, UL listed.</td><td class="num">$5.55</td></tr>
+  <tr><td>GPU duct</td>
+      <td>3D-printed, CAD from measured parts</td>
+      <td>Split duct: one airflow channel per card.</td><td class="num">~$3</td></tr>
+  <tr class="total"><td colspan="3">Total (prices as listed)</td><td class="num">$287.55</td></tr>
+</table>
+<div class="callout">Sales tax extra. <b>What to offer:</b> PSU: offer <b>$38</b>, accept up to <b>$40</b>; test it inside the 30-day return window. Down $6.92 from v2. Fans, case and cord come from Amazon wherever it matched or beat eBay and Newegg. Amazon prices come from price trackers (Nov 12&ndash;19). The fans and case are from third-party sellers, so confirm price and shipping at checkout.</div>
+
+<h2>Parts from Krish: what they need</h2>
+<table>
+  <tr><td style="width:13%"><b>Motherboard</b></td><td><b>mATX</b> (the case does not take ATX) &middot; <b>two full-length x16 slots in positions 1 and 3</b>, one slot apart, so two dual-slot cards fit &middot; <b>Above 4G Decoding</b> in BIOS &middot; <b>AC power-loss restore</b> (Always On) &middot; Gigabit Ethernet &middot; a fan header the it87 driver can control &middot; matches his CPU socket and DDR4</td></tr>
+  <tr><td><b>CPU</b></td><td><b>Integrated graphics</b> for setup, since the MI25s have no display outputs (Intel without an &ldquo;F&rdquo;, AMD with a &ldquo;G&rdquo;), or a borrowed GPU &middot; 4+ cores (i3-8100 tier is plenty; it also runs the embedding model) &middot; 65 W or lower with a cooler under 165 mm</td></tr>
+  <tr><td><b>RAM</b></td><td><b>16 GB DDR4</b>, ideally 2&times; 8 GB for dual channel &middot; a speed the board supports &middot; run memtest86 once, since it is used</td></tr>
+</table>
+
+<h2>Compatibility and risk check</h2>
+<ul>
+  <li><b>Cooling is the biggest risk.</b> At the 140 W cap the two passive cards put out about 280 W of heat. Two fans in series plus a divider in the duct give each card its own channel; the cards exhaust through their brackets, and the rear fan and two top fans clear the rest. Bring up one card first and watch edge, junction and memory temperatures (junction under 95 &deg;C, memory under 85 &deg;C). If either runs hot, lower the cap further.</li>
+  <li><b>Slots:</b> card 1 goes in position 1 and card 2 in position 3 (x4 lanes). Server cards are built to stack with no gap.</li>
+  <li><b>Front-panel headers:</b> card 2 covers the power button, front USB and audio headers. In BIOS, set <b>Above 4G Decoding</b> and <b>AC BACK &rarr; Always On</b> with one card installed. Power it on from the PSU switch or a smart plug.</li>
+  <li><b>Fit and power:</b> 267 mm card + ~40&ndash;45 mm duct + 2&times; 25 mm fans &asymp; 360 mm of 366 mm; measure first (fallback: one fan). PSU at the bottom. Load ~350&ndash;400 W; measure idle draw.</li>
+  <li><b>Network:</b> wired Ethernet into a dorm port (it may need MAC registration). A USB Wi-Fi adapter is the fallback.</li>
+</ul>
+
+<h2>What Lyra does for you</h2>
+<div class="cards">
+  <div class="card"><h3>1 &middot; Claude Code hands off work</h3>
+    The <code>lyrac</code> plugin gives Claude tools on Lyra: quick answers, long jobs, one prompt over hundreds of items on GPU 1, git repos cloned on Lyra instead of pasted, and Python runs on datasets in a sandbox.
+    <div class="k">DELIVERS</div>Fewer paid tokens; bulk and private work stays home, and Claude checks the results.</div>
+  <div class="card"><h3>2 &middot; Workflows running 24/7</h3>
+    A repo watcher reviews new commits and pull requests on chosen GitHub repos. A notes digest summarizes and indexes your notes for search. Both run at the lowest priority.
+    <div class="k">DELIVERS</div>Reviews and a searchable notes index waiting for you, at roughly the cost of electricity.</div>
+  <div class="card"><h3>3 &middot; Private assistant everywhere</h3>
+    Open WebUI on any device over Tailscale, and any OpenAI-compatible app or IDE through <code>http://lyra:4000/v1</code>. Friends get their own login or key, rate-limited and revocable.
+    <div class="k">DELIVERS</div>An always-on assistant that keeps code and notes private, with no per-message cost.</div>
+</div>
+
+<div class="page2">
+<h1>Lyra: the build, compute and how it runs</h1>
+<div class="buildrow">
+  <div class="schem"><img src="images/lyra-build-schematic.png" alt="Lyra build schematic"></div>
+  <div class="inside">
+    <h3>Inside the case</h3>
+    <h4>Airflow</h4>
+    <p>Mesh front &rarr; two P12 Pro fans in series &rarr; split duct, one channel per card &rarr; out through the card brackets. The 140&nbsp;mm rear fan and two top fans pull out the rest; the fifth fan is a spare.</p>
+    <h4>Power</h4>
+    <p>One 6+2-pin PCIe cable per card. 140&nbsp;W cap per card (110&nbsp;W in quiet hours); ~350&ndash;400&nbsp;W total under load, about half the 750&nbsp;W PSU, where Gold units run most efficiently.</p>
+    <h4>Fan control</h4>
+    <p><code>lyrad</code> sets the duct and top fans from the hotter of junction and memory temperature every 5&nbsp;s, capped at 55% in quiet hours (23:00&ndash;08:00). At 100&nbsp;&deg;C junction or 90&nbsp;&deg;C memory: fans 100%, power caps to minimum. The BIOS fan curve is the fallback.</p>
+    <h4>Slots and storage</h4>
+    <p>Card 1 in slot 1 (x16), card 2 in slot 3 (x4); x4 only slows model loading, not inference. The 2.5&quot; SSD holds the OS, models and containers.</p>
+    <h4>Getting in</h4>
+    <p>Card 2 covers the front-panel header, so power on from the PSU switch or a smart plug (AC power-loss restore: Always On). Ethernet goes to the rear I/O.</p>
+  </div>
+</div>
+
+<div class="two">
+  <div>
+    <h2>Compute</h2>
+    <table>
+      <tr><th>Spec</th><th class="num">Per MI25</th><th class="num">Lyra (2&times;)</th></tr>
+      <tr><td>VRAM (HBM2)</td><td class="num">16 GB</td><td class="num">32 GB</td></tr>
+      <tr><td>Memory bandwidth</td><td class="num">484 GB/s</td><td class="num">968 GB/s</td></tr>
+      <tr><td>FP16 / FP32</td><td class="num">24.6 / 12.3 TFLOPS</td><td class="num">49.2 / 24.6 TFLOPS</td></tr>
+      <tr><td>Power cap</td><td class="num">140 W</td><td class="num">~350&ndash;400 W load</td></tr>
+    </table>
+    <p class="note">Generation speed depends mostly on memory bandwidth, so each card runs its own model rather than splitting one across both.</p>
+  </div>
+  <div>
+    <h2>Speed, one MI25 (llama.cpp, Vulkan)</h2>
+    <table>
+      <tr><th>Model (quant)</th><th class="num">@220 W measured</th><th class="num">@170 W est.</th></tr>
+      <tr><td>Gemma 4 26B-A4B (QAT Q4_0) &middot; GPU 0 main</td><td class="num">not yet</td><td class="num">go/no-go</td></tr>
+      <tr><td>GPT-OSS-20B (MXFP4, MoE) &middot; GPU 0 fallback</td><td class="num">70 tok/s</td><td class="num">~55&ndash;63</td></tr>
+      <tr><td>Gemma 4 E4B (Q4) &middot; GPU 1 bulk</td><td class="num">61 tok/s</td><td class="num">~48&ndash;55</td></tr>
+    </table>
+    <p class="note">Measured: Level1Techs forum MI25 owner and the llama.cpp scoreboard, 2026. Lyra runs at 140 W and E4B at Q8_0, so expect somewhat less. Gemma 4 26B stays on GPU 0 only if it passes the go/no-go (32K with flash attention, &ge;25 tok/s and &ge;70% of GPT-OSS, &ge;200 tok/s prompt, wins our eval).</p>
+  </div>
+</div>
+
+<h2>Software (all free) and limits</h2>
+<table>
+  <tr><td style="width:14%"><b>OS / driver</b></td><td>Ubuntu Server 24.04 LTS &middot; in-kernel <code>amdgpu</code> + Mesa RADV Vulkan (ROCm dropped MI25 support)</td></tr>
+  <tr><td><b>Inference</b></td><td>llama.cpp built with <code>GGML_VULKAN=ON</code> &rarr; one <code>llama-server</code> per device, bound to localhost</td></tr>
+  <tr><td><b>Models</b></td><td>GPU 0: Gemma 4 26B-A4B QAT Q4_0 (14.4 GB, 32K, 1 slot), fallback GPT-OSS-20B MXFP4 &middot; GPU 1: Gemma 4 E4B Q8_0 (8.2 GB, 4 slots of 16K) &middot; CPU: Qwen3-Embedding-0.6B Q8_0 for search</td></tr>
+  <tr><td><b>Lyra software</b></td><td><code>lyrad</code> (daemon): MCP tools, priority job queue, code sandbox, power cap, fan curves and quiet hours, bench and eval, status page &middot; <code>lyrac</code>: Claude Code plugin &middot; setup script. All in the repo, tested against a mock model.</td></tr>
+  <tr><td><b>Access</b></td><td>Tailscale only, no router ports. Front doors: LiteLLM <code>:4000</code> (per-person keys and limits), <code>lyrad</code> <code>:8090</code> (MCP), Open WebUI <code>:3000</code>. A Funnel link for friends only after checking TAMU rules.</td></tr>
+  <tr><td><b>Not a fit</b></td><td>No CUDA or ROCm, so no PyTorch on the GPUs, fine-tuning or vLLM. Small ML and data work runs on the CPU in the sandbox.</td></tr>
+</table>
+
+<h2>How it runs</h2>
+<div class="flow">
+  <div class="box" style="flex:0 0 24%"><div class="t">Your devices</div>Claude Code with <code>lyrac</code> &middot; apps and IDEs with a LiteLLM key &middot; friends in a browser</div>
+  <div class="arrow">&harr;<br>Tailscale</div>
+  <div class="box" style="flex:1"><div class="t">Lyra (always on)</div>
+    <div class="inner" style="margin-bottom:5px">
+      <div class="door"><code>:8090</code> lyrad: MCP, job queue</div>
+      <div class="door"><code>:4000</code> LiteLLM: keys, limits</div>
+      <div class="door"><code>:3000</code> Open WebUI: chat</div>
+    </div>
+    <div class="inner">
+      <div class="gpu"><b>GPU 0 &middot; slot 1</b><br><code>:8080</code> main: Gemma 4 26B-A4B</div>
+      <div class="gpu"><b>GPU 1 &middot; slot 3</b><br><code>:8081</code> bulk: Gemma 4 E4B &times;4</div>
+      <div class="gpu"><b>CPU</b><br><code>:8082</code> Qwen3-Embedding-0.6B</div>
+    </div>
+  </div>
+</div>
+
+<div class="callout warn"><b>Setup order:</b> BIOS with one card &rarr; Ubuntu &rarr; <code>software/deploy/setup-lyra.sh</code> &rarr; one-card thermal test and GPU 0 go/no-go &rarr; card 2 and the duct &rarr; fan control check &rarr; Tailscale &rarr; <code>lyrac</code> on each device &rarr; test from the laptop.</div>
+
+<h2>Additional info</h2>
+<ul>
+  <li><b>Backup PSU:</b> <a href="https://www.ebay.com/itm/358515899557">EVGA SuperNOVA 750 G2 (220-G2-0750)</a> &middot; used &middot; Houston, TX seller &middot; $40 + $7.60 shipping, accepts offers, <b>no returns</b>. Confirm all four PCIe plugs are included.</li>
+  <li><b>Boot drive:</b> Micro Center&rsquo;s free-SSD coupon for new customers (Houston store) could not be confirmed as running; if it is, it replaces the Z400s for $0.</li>
+  <li><b>Cable safety:</b> never use modular cables from another PSU model. The wrong pinout can destroy the cards.</li>
+  <li><b>If Krish&rsquo;s board fails a check:</b> the fallback is a Gigabyte B360M DS3H + i3-8100 bundle (~$80&ndash;95 on eBay). Avoid the B365M DS3H WIFI: it has only one full-length slot.</li>
+</ul>
+</div>
+</body>
+</html>
