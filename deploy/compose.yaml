@@ -1,0 +1,50 @@
+# LiteLLM, its Postgres and Open WebUI. Run with:
+#   docker compose --env-file /etc/lyra/lyra.env -f /etc/lyra/compose.yaml up -d
+# Host networking so everything binds to 127.0.0.1; tailscale serve publishes the front doors.
+# After the first pull, pin each image to its digest (image@sha256:...) for repeatable setups.
+
+name: lyra
+
+services:
+  postgres:
+    image: postgres:16
+    network_mode: host
+    command: ["postgres", "-c", "listen_addresses=127.0.0.1"]
+    environment:
+      POSTGRES_USER: litellm
+      POSTGRES_DB: litellm
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in lyra.env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  litellm:
+    image: ghcr.io/berriai/litellm-database:main-stable
+    network_mode: host
+    command: ["--config", "/app/config.yaml", "--host", "127.0.0.1", "--port", "4000"]
+    environment:
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?set LITELLM_MASTER_KEY in lyra.env}
+      DATABASE_URL: ${DATABASE_URL:?set DATABASE_URL in lyra.env}
+    volumes:
+      - /etc/lyra/generated/litellm.yaml:/app/config.yaml:ro
+    depends_on:
+      - postgres
+    restart: unless-stopped
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    network_mode: host
+    env_file:
+      - /etc/lyra/generated/openwebui.env
+    environment:
+      OPENAI_API_KEY: ${OPENWEBUI_LITELLM_KEY:-}
+      WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY:?set WEBUI_SECRET_KEY in lyra.env}
+    volumes:
+      - webui:/app/backend/data
+    depends_on:
+      - litellm
+    restart: unless-stopped
+
+volumes:
+  pgdata: {}
+  webui: {}

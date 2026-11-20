@@ -1,0 +1,11 @@
+{
+  "name": "lyra",
+  "owner": { "name": "Vignesh Nagarajan" },
+  "plugins": [
+    {
+      "name": "lyrac",
+      "source": "./lyrac",
+      "description": "Delegate work from Claude Code to Lyra, a home AI server, over Tailscale."
+    }
+  ]
+}

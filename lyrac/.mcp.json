@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "lyra": {
+      "type": "http",
+      "url": "${LYRA_URL:-http://lyra:8090/mcp}",
+      "headers": { "Authorization": "Bearer ${LYRA_API_KEY}" }
+    }
+  }
+}

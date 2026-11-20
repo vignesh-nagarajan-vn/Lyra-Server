@@ -1,0 +1,9 @@
+{
+  "name": "lyrac",
+  "version": "0.1.0",
+  "description": "Delegate work from Claude Code to Lyra, a home AI server, over Tailscale.",
+  "author": { "name": "Vignesh Nagarajan" },
+  "homepage": "https://github.com/vignesh-nagarajan-vn/Lyra-Server",
+  "repository": "https://github.com/vignesh-nagarajan-vn/Lyra-Server",
+  "keywords": ["delegation", "local-models", "mcp"]
+}

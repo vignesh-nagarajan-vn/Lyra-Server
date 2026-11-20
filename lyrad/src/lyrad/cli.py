@@ -103,6 +103,27 @@ def cmd_eval_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_key(args: argparse.Namespace) -> int:
+    from .keys import create_key, load_env_file, revoke_key
+
+    cfg = load_config(args.config)
+    load_env_file(cfg.paths.env_file)
+    master = os.environ.get("LITELLM_MASTER_KEY")
+    if not master:
+        print("lyrad: LITELLM_MASTER_KEY is not set (run with sudo to read lyra.env)",
+              file=sys.stderr)
+        return 1
+    if args.key_cmd == "create":
+        r = create_key(cfg.litellm.url, master, args.name, args.cls, rpm=args.rpm,
+                       max_budget=args.budget)
+        print(f"{args.name} ({args.cls}): {r['key']}")
+        print("Shown once. Give it to them privately.")
+    else:
+        revoke_key(cfg.litellm.url, master, args.key)
+        print("revoked")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="lyrad", description="Lyra daemon and tools")
     p.add_argument("--config", default=DEFAULT_CONFIG, help="path to lyra.toml")
@@ -145,6 +166,19 @@ def build_parser() -> argparse.ArgumentParser:
     eo.add_argument("pack")
     eo.add_argument("--scores", help="scores file (default: <pack>/scores.json)")
     eo.set_defaults(func=cmd_eval_report)
+
+    k = sub.add_parser("key", help="make or revoke a LiteLLM key for one person")
+    ksub = k.add_subparsers(dest="key_cmd", required=True)
+    kc = ksub.add_parser("create")
+    kc.add_argument("name")
+    kc.add_argument("--class", dest="cls", required=True,
+                    choices=["owner", "friends", "background"])
+    kc.add_argument("--rpm", type=int, help="requests per minute limit")
+    kc.add_argument("--budget", type=float, help="LiteLLM max_budget")
+    kc.set_defaults(func=cmd_key)
+    kr = ksub.add_parser("revoke")
+    kr.add_argument("key")
+    kr.set_defaults(func=cmd_key)
     return p
 
 

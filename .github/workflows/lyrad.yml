@@ -2,9 +2,9 @@ name: lyrad
 
 on:
   push:
-    paths: ["lyrad/**", ".github/workflows/lyrad.yml"]
+    paths: ["lyrad/**", "lyrac/**", "deploy/**", ".claude-plugin/**", ".github/workflows/lyrad.yml"]
   pull_request:
-    paths: ["lyrad/**", ".github/workflows/lyrad.yml"]
+    paths: ["lyrad/**", "lyrac/**", "deploy/**", ".claude-plugin/**", ".github/workflows/lyrad.yml"]
 
 jobs:
   test:
@@ -20,3 +20,4 @@ jobs:
       - run: uv sync --locked
       - run: uv run ruff check .
       - run: uv run pytest -q
+      - run: bash -n ../deploy/setup-lyra.sh

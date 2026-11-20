@@ -4,7 +4,7 @@ Lyra is a compact AI server I'm building with my roommate Krish in our dorm in M
 
 - **Naming:** each MI25 runs a Vega 10 chip, and Vega is the brightest star in the constellation Lyra.
 - **Criteria:** cheap (<$500), capable (24/7 split workflow on separate GPUs), compact, quiet, aesthetic
-- **Status:** first MI25 bought ([purchase log](docs/purchases.md)). Krish is giving me his old board, CPU and 16 GB of DDR4; the rest waits until those pass the spec's checks. Lyra's software is designed, not built.
+- **Status:** first MI25 bought ([purchase log](docs/purchases.md)). The rest waits on Krish's old board, CPU and 16 GB of DDR4 passing the spec's checks. The software is built and tested against a mock model.
 
 ## Schematic
 
@@ -42,6 +42,23 @@ Each GPU runs its own `llama-server` (llama.cpp on Vulkan). Nothing reaches them
 - **Friends:** a unique link to Open WebUI for chat (Tailscale Funnel or node sharing), or an API key. Each person gets their own login or key, rate-limited and revocable.
 
 No router ports are opened. GPU 0's model is chosen on paper and gets a go/no-go benchmark on the real card; if it fails, GPU 0 runs GPT-OSS-20B instead.
+
+## Software
+
+| Path | What it is |
+|---|---|
+| [lyrad/](lyrad/) | The daemon: MCP server, job queue, sandbox, power and fan control, workflows, bench and eval |
+| [lyrac/](lyrac/) | Claude Code plugin: the MCP connection and a `delegate` skill |
+| [deploy/](deploy/) | Ubuntu setup script, Docker Compose file for LiteLLM and Open WebUI, sandbox image |
+
+Install the plugin on any device with Tailscale and a Lyra key in `LYRA_API_KEY`:
+
+```
+/plugin marketplace add vignesh-nagarajan-vn/Lyra-Server
+/plugin install lyrac@lyra
+```
+
+Develop `lyrad` with `uv sync` and `uv run pytest` in `lyrad/`. Tests need no models or GPUs.
 
 ## Docs
 

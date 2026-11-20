@@ -1,6 +1,6 @@
 # Lyra software: lyrad and lyrac
 
-Design for Lyra's own software. System context is in [architecture.md](architecture.md).
+Design for Lyra's own software. Built and tested against a mock model; not yet run on the hardware. System context is in [architecture.md](architecture.md).
 
 One project, two parts:
 
@@ -30,13 +30,14 @@ lyrad/                       Python package (uv project)
     hw.py                    power cap, fans, quiet hours
     workflows.py             repo watcher and notes digest
     bench.py, evals/         go/no-go tooling and the eval task set
+    keys.py                  `lyrad key create|revoke` for per-person LiteLLM keys
   tests/
 lyrac/                       Claude Code plugin
   .claude-plugin/plugin.json
   .mcp.json                  connection to lyrad, key from LYRA_API_KEY
   skills/delegate/           when to delegate and how to check results
 .claude-plugin/marketplace.json   lets this repo act as a plugin marketplace
-deploy/                      Ubuntu setup script and Docker Compose file
+deploy/                      setup-lyra.sh, compose.yaml, sandbox/Dockerfile
 ```
 
 ## lyrad

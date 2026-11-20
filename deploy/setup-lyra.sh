@@ -1,0 +1,203 @@
+#!/usr/bin/env bash
+# Set up Lyra on Ubuntu Server 24.04. Run from a checkout of this repo:
+#   sudo deploy/setup-lyra.sh            # every step, in order
+#   sudo deploy/setup-lyra.sh llama gen  # only some steps
+# Steps are safe to re-run. Nothing here opens router ports; Funnel stays off.
+set -euo pipefail
+
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+LLAMA_CPP_REF="${LLAMA_CPP_REF:-master}"   # pin a tag once the go/no-go build is known good
+ETC=/etc/lyra
+OPT=/opt/lyra
+STEPS_ALL=(packages user dirs llama lyrad config hwaccess docker sandbox gen services tailscale check)
+
+log() { printf '\n== %s\n' "$*"; }
+die() { printf 'error: %s\n' "$*" >&2; exit 1; }
+as_lyra() { sudo -u lyra -H env XDG_RUNTIME_DIR="/run/user/$(id -u lyra)" "$@"; }
+
+[[ $EUID -eq 0 ]] || die "run with sudo"
+grep -q 'VERSION_ID="24.04"' /etc/os-release || echo "warning: tested on Ubuntu 24.04 only"
+
+step_packages() {
+  log "packages"
+  apt-get update
+  apt-get install -y git build-essential cmake ninja-build pkg-config curl ca-certificates \
+    libvulkan-dev glslc mesa-vulkan-drivers vulkan-tools python3 python3-venv \
+    lm-sensors uidmap dbus-user-session openssl jq
+  if ! command -v docker >/dev/null; then
+    # Docker's own repo: Ubuntu's docker.io lacks the rootless extras the sandbox needs.
+    install -m 0755 -d /etc/apt/keyrings
+    curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+    echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] \
+https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" \
+      > /etc/apt/sources.list.d/docker.list
+    apt-get update
+    apt-get install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin \
+      docker-ce-rootless-extras
+  fi
+}
+
+step_user() {
+  log "lyra user"
+  id lyra >/dev/null 2>&1 || useradd --system --create-home --shell /bin/bash lyra
+  usermod -aG render,video lyra             # Vulkan access to the GPUs
+  grep -q '^lyra:' /etc/subuid || usermod --add-subuids 200000-265535 lyra
+  grep -q '^lyra:' /etc/subgid || usermod --add-subgids 200000-265535 lyra
+  loginctl enable-linger lyra               # keeps rootless Docker running without a login
+}
+
+step_dirs() {
+  log "directories"
+  install -d -o lyra -g lyra -m 0750 /var/lib/lyra /var/lib/lyra/scratch
+  install -d -o lyra -g lyra -m 0755 /srv/lyra /srv/lyra/models /srv/lyra/datasets \
+    /srv/lyra/notes
+  install -d -m 0755 "$ETC" "$ETC/generated" "$OPT"
+}
+
+step_llama() {
+  log "llama.cpp ($LLAMA_CPP_REF, Vulkan)"
+  if [[ ! -d /opt/llama.cpp/.git ]]; then
+    git clone https://github.com/ggml-org/llama.cpp /opt/llama.cpp
+  fi
+  git -C /opt/llama.cpp fetch --tags origin
+  git -C /opt/llama.cpp checkout -q "$LLAMA_CPP_REF"
+  [[ "$LLAMA_CPP_REF" == master ]] && git -C /opt/llama.cpp pull -q --ff-only origin master
+  cmake -S /opt/llama.cpp -B /opt/llama.cpp/build -G Ninja -DGGML_VULKAN=ON \
+    -DCMAKE_BUILD_TYPE=Release -DLLAMA_CURL=OFF
+  cmake --build /opt/llama.cpp/build -j "$(nproc)"
+  echo "built llama.cpp $(git -C /opt/llama.cpp rev-parse --short HEAD)"
+  /opt/llama.cpp/build/bin/llama-server --list-devices || true
+}
+
+step_lyrad() {
+  log "lyrad"
+  rm -rf "$OPT/src" && mkdir -p "$OPT/src"
+  cp -r "$REPO/lyrad" "$OPT/src/lyrad"
+  python3 -m venv "$OPT/lyrad/.venv"
+  "$OPT/lyrad/.venv/bin/pip" install -q --upgrade pip
+  "$OPT/lyrad/.venv/bin/pip" install -q "$OPT/src/lyrad"
+  ln -sf "$OPT/lyrad/.venv/bin/lyrad" /usr/local/bin/lyrad
+}
+
+step_config() {
+  log "config and secrets"
+  [[ -f "$ETC/lyra.toml" ]] || cp "$REPO/lyrad/lyra.example.toml" "$ETC/lyra.toml"
+  if [[ ! -f "$ETC/lyra.env" ]]; then
+    install -m 0600 -o lyra -g lyra "$REPO/lyrad/.env.example" "$ETC/lyra.env"
+  fi
+  local env="$ETC/lyra.env" pg
+  set_if_empty() {  # name value
+    if grep -q "^$1=$" "$env"; then sed -i "s|^$1=$|$1=$2|" "$env"; fi
+  }
+  set_if_empty LITELLM_MASTER_KEY "sk-$(openssl rand -hex 24)"
+  set_if_empty WEBUI_SECRET_KEY "$(openssl rand -hex 32)"
+  set_if_empty POSTGRES_PASSWORD "$(openssl rand -hex 24)"
+  pg="$(grep '^POSTGRES_PASSWORD=' "$env" | cut -d= -f2-)"
+  sed -i "s|^DATABASE_URL=.*|DATABASE_URL=postgresql://litellm:${pg}@127.0.0.1:5432/litellm|" "$env"
+  sed -i "s|^DOCKER_HOST=.*|DOCKER_HOST=unix:///run/user/$(id -u lyra)/docker.sock|" "$env"
+  chown lyra:lyra "$env" && chmod 0600 "$env"
+  lyrad --config "$ETC/lyra.toml" check
+}
+
+step_hwaccess() {
+  log "power cap and fan access for the lyra user"
+  # it87 covers most Gigabyte/ASRock Super I/O chips; some boards need
+  # ignore_resource_conflict=1 or force_id. Check `sensors` afterwards.
+  echo it87 > /etc/modules-load.d/lyra.conf
+  modprobe it87 2>/dev/null || echo "it87 did not load; set [fans] enabled = false for now"
+  cat > /etc/udev/rules.d/90-lyra.rules <<'RULES'
+# Let lyrad (user lyra) set GPU power caps and drive the duct fans.
+SUBSYSTEM=="hwmon", ATTR{name}=="amdgpu", RUN+="/bin/sh -c 'chgrp lyra /sys%p/power1_cap && chmod g+w /sys%p/power1_cap'"
+SUBSYSTEM=="hwmon", ATTR{name}=="it8*", RUN+="/bin/sh -c 'cd /sys%p && chgrp lyra pwm[0-9] pwm[0-9]_enable && chmod g+w pwm[0-9] pwm[0-9]_enable'"
+RULES
+  udevadm control --reload
+  udevadm trigger --subsystem-match=hwmon
+}
+
+step_docker() {
+  log "rootless Docker for the sandbox"
+  systemctl enable --now docker   # rootful daemon: LiteLLM, Postgres, Open WebUI only
+  systemctl start "user@$(id -u lyra).service"
+  if ! as_lyra docker --host "unix:///run/user/$(id -u lyra)/docker.sock" info >/dev/null 2>&1
+  then
+    as_lyra dockerd-rootless-setuptool.sh install
+  fi
+}
+
+step_sandbox() {
+  log "sandbox image"
+  as_lyra env DOCKER_HOST="unix:///run/user/$(id -u lyra)/docker.sock" \
+    docker build -t lyra-sandbox:latest "$REPO/deploy/sandbox"
+}
+
+step_gen() {
+  log "generate service configs"
+  lyrad --config "$ETC/lyra.toml" gen --out "$ETC/generated"
+  cp "$ETC"/generated/*.service /etc/systemd/system/
+  cp "$REPO/deploy/compose.yaml" "$ETC/compose.yaml"
+  systemctl daemon-reload
+}
+
+missing_models() {
+  "$OPT/lyrad/.venv/bin/python" - "$ETC/lyra.toml" <<'PY'
+import sys
+from pathlib import Path
+from lyrad.config import load_config
+cfg = load_config(sys.argv[1])
+for s in cfg.model_servers.values():
+    p = Path(cfg.paths.models_dir) / s.model_file
+    if not p.exists():
+        print(p)
+PY
+}
+
+step_services() {
+  log "services"
+  docker compose --env-file "$ETC/lyra.env" -f "$ETC/compose.yaml" up -d
+  local missing
+  missing="$(missing_models)"
+  if [[ -n "$missing" ]]; then
+    echo "model files missing, llama-server units not started:"
+    echo "$missing"
+    echo "copy them into /srv/lyra/models, then: sudo systemctl enable --now llama-gpu0 llama-gpu1 llama-embed"
+  else
+    systemctl enable --now llama-gpu0 llama-gpu1 llama-embed
+  fi
+  systemctl enable --now lyrad
+}
+
+step_tailscale() {
+  log "Tailscale"
+  command -v tailscale >/dev/null || curl -fsSL https://tailscale.com/install.sh | sh
+  tailscale status >/dev/null 2>&1 || tailscale up --hostname lyra
+  # Publish the front doors on the tailnet only. Funnel stays off until TAMU rules are checked.
+  tailscale serve --bg --http=8090 http://127.0.0.1:8090
+  tailscale serve --bg --http=4000 http://127.0.0.1:4000
+  tailscale serve --bg --http=3000 http://127.0.0.1:3000
+  tailscale serve status
+}
+
+step_check() {
+  log "check"
+  systemctl --no-pager --lines=0 status lyrad llama-gpu0 llama-gpu1 llama-embed || true
+  curl -fsS http://127.0.0.1:8090/healthz && echo
+  cat <<'NEXT'
+
+Next:
+  1. Make keys (class owner, friends or background), e.g.:
+       sudo lyrad --config /etc/lyra/lyra.toml key create vignesh --class owner
+       sudo lyrad --config /etc/lyra/lyra.toml key create workflows --class background
+       sudo lyrad --config /etc/lyra/lyra.toml key create openwebui --class friends --rpm 30
+     Put the background key in LYRA_BACKGROUND_KEY and Open WebUI's in OPENWEBUI_LITELLM_KEY
+     in /etc/lyra/lyra.env, then: sudo deploy/setup-lyra.sh services
+  2. Bench and eval GPU 0 (docs/benchmarks.md).
+  3. On each device: set LYRA_API_KEY, then /plugin marketplace add vignesh-nagarajan-vn/Lyra-Server
+NEXT
+}
+
+steps=("$@")
+[[ ${#steps[@]} -gt 0 ]] || steps=("${STEPS_ALL[@]}")
+for s in "${steps[@]}"; do
+  declare -F "step_$s" >/dev/null || die "unknown step '$s' (steps: ${STEPS_ALL[*]})"
+  "step_$s"
+done

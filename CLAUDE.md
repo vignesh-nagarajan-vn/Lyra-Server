@@ -58,7 +58,7 @@ GPU 0 go/no-go, on the card at 140 W, against GPT-OSS-20B ([docs/benchmarks.md](
 
 ## Lyra software
 
-One project in this repo. Design: [docs/lyra-software.md](docs/lyra-software.md).
+One project in this repo, built and tested against a mock model (not yet run on hardware). Design: [docs/lyra-software.md](docs/lyra-software.md).
 
 - `lyrad` (daemon): one Python service on lyra with one config, `lyra.toml`. MCP server, job queue with priorities, power, fan and quiet-hours control, config generator, `lyrad bench` / `lyrad eval`, status page.
 - `lyrac` (client): Claude Code plugin with the MCP connection and a delegation skill. Any device, including friends'.
@@ -108,8 +108,9 @@ MI25 #1 of 2 bought 2026-11-18 ($81.18 paid, $50 promo confirmed), arriving Nov 
 ## Open work
 
 - Duct CAD (two-channel, covers both card ends). Design from measured parts, not spec sheets.
-- Setup script.
-- Build `lyrad` and `lyrac`, bench and eval first.
+- First run on hardware: `deploy/setup-lyra.sh`, then bench, eval and fan control on the real cards. None of it has run on Linux or an MI25 yet.
+- Pin the llama.cpp ref and Docker image digests once a build passes the go/no-go.
+- Pick the notes digest source. Add real eval samples to `lyrad/src/lyrad/evals/tasks.py`.
 
 ## Future work
 
@@ -117,9 +118,14 @@ MI25 #1 of 2 bought 2026-11-18 ($81.18 paid, $50 promo confirmed), arriving Nov 
 
 ## Repo
 
-- `README.md`: public overview.
-- `docs/architecture.md`: system design (GPU roles, services, ports, request flows, security).
-- `docs/lyra-software.md`: `lyrad` and `lyrac` design. Packages not built yet; code goes in `lyrad/` and `lyrac/`.
-- `docs/benchmarks.md`: GPU 0 go/no-go procedure and results.
-- Specs are named `lyra-spec-vN.pdf`. Spec v2's software page predates the 2026-11-20 decisions (router plan); the docs above win until a v3.
-- Schematic: `docs/images/lyra-build-schematic.svg` is the source (to scale, seen through the glass side, front on the right). Its PNG is used in the README and on spec page 2.
+| Path | Contents |
+|---|---|
+| `README.md` | Public overview |
+| `docs/architecture.md` | System design: GPU roles, services, ports, request flows, security |
+| `docs/lyra-software.md` | `lyrad` and `lyrac` design |
+| `docs/benchmarks.md` | GPU 0 go/no-go procedure and results |
+| `lyrad/` | Python package (uv). `cd lyrad && uv sync && uv run pytest`: mock provider and fake sysfs, no GPU or model needed. On Windows run the CLI as `uv run python -m lyrad.cli`; Application Control blocks the `lyrad.exe` shim |
+| `lyrac/` | Claude Code plugin. `.claude-plugin/marketplace.json` makes the repo its marketplace |
+| `deploy/` | `setup-lyra.sh` (Ubuntu 24.04, runs by step), `compose.yaml`, `sandbox/Dockerfile`. Shell files stay LF (`.gitattributes`) |
+
+Specs are named `lyra-spec-vN.pdf`. Spec v2's software page predates the 2026-11-20 decisions (router plan); the docs above win until a v3. The schematic source is `docs/images/lyra-build-schematic.svg` (to scale, seen through the glass side, front on the right); its PNG is used in the README and on spec page 2.
