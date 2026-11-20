@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Set up Lyra on Ubuntu Server 24.04. Run from a checkout of this repo:
-#   sudo deploy/setup-lyra.sh            # every step, in order
-#   sudo deploy/setup-lyra.sh llama gen  # only some steps
+#   sudo software/deploy/setup-lyra.sh            # every step, in order
+#   sudo software/deploy/setup-lyra.sh llama gen  # only some steps
 # Steps are safe to re-run. Nothing here opens router ports; Funnel stays off.
 set -euo pipefail
 
-REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SW="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"   # the repo's software/ folder
 LLAMA_CPP_REF="${LLAMA_CPP_REF:-master}"   # pin a tag once the go/no-go build is known good
 ETC=/etc/lyra
 OPT=/opt/lyra
@@ -72,7 +72,7 @@ step_llama() {
 step_lyrad() {
   log "lyrad"
   rm -rf "$OPT/src" && mkdir -p "$OPT/src"
-  cp -r "$REPO/lyrad" "$OPT/src/lyrad"
+  cp -r "$SW/lyrad" "$OPT/src/lyrad"
   python3 -m venv "$OPT/lyrad/.venv"
   "$OPT/lyrad/.venv/bin/pip" install -q --upgrade pip
   "$OPT/lyrad/.venv/bin/pip" install -q "$OPT/src/lyrad"
@@ -81,9 +81,9 @@ step_lyrad() {
 
 step_config() {
   log "config and secrets"
-  [[ -f "$ETC/lyra.toml" ]] || cp "$REPO/lyrad/lyra.example.toml" "$ETC/lyra.toml"
+  [[ -f "$ETC/lyra.toml" ]] || cp "$SW/lyrad/lyra.example.toml" "$ETC/lyra.toml"
   if [[ ! -f "$ETC/lyra.env" ]]; then
-    install -m 0600 -o lyra -g lyra "$REPO/lyrad/.env.example" "$ETC/lyra.env"
+    install -m 0600 -o lyra -g lyra "$SW/lyrad/.env.example" "$ETC/lyra.env"
   fi
   local env="$ETC/lyra.env" pg
   set_if_empty() {  # name value
@@ -127,14 +127,14 @@ step_docker() {
 step_sandbox() {
   log "sandbox image"
   as_lyra env DOCKER_HOST="unix:///run/user/$(id -u lyra)/docker.sock" \
-    docker build -t lyra-sandbox:latest "$REPO/deploy/sandbox"
+    docker build -t lyra-sandbox:latest "$SW/deploy/sandbox"
 }
 
 step_gen() {
   log "generate service configs"
   lyrad --config "$ETC/lyra.toml" gen --out "$ETC/generated"
   cp "$ETC"/generated/*.service /etc/systemd/system/
-  cp "$REPO/deploy/compose.yaml" "$ETC/compose.yaml"
+  cp "$SW/deploy/compose.yaml" "$ETC/compose.yaml"
   systemctl daemon-reload
 }
 
@@ -189,7 +189,7 @@ Next:
        sudo lyrad --config /etc/lyra/lyra.toml key create workflows --class background
        sudo lyrad --config /etc/lyra/lyra.toml key create openwebui --class friends --rpm 30
      Put the background key in LYRA_BACKGROUND_KEY and Open WebUI's in OPENWEBUI_LITELLM_KEY
-     in /etc/lyra/lyra.env, then: sudo deploy/setup-lyra.sh services
+     in /etc/lyra/lyra.env, then: sudo software/deploy/setup-lyra.sh services
   2. Bench and eval GPU 0 (docs/benchmarks.md).
   3. On each device: set LYRA_API_KEY, then /plugin marketplace add vignesh-nagarajan-vn/Lyra-Server
 NEXT

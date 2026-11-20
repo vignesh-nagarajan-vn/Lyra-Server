@@ -12,32 +12,34 @@ Third-party tools stay separate. `lyrad` configures them; it does not replace th
 ## Layout
 
 ```
-lyrad/                       Python package (uv project)
-  lyra.example.toml          the one config file, without secrets
-  .env.example               secret names, no values
-  src/lyrad/
-    config.py                lyra.toml schema
-    generate.py              llama-server units, LiteLLM and Open WebUI config
-    providers.py             LiteLLM client and the mock provider
-    structured.py            JSON schema output and validation
-    store.py                 SQLite: jobs, reviews, notes, search index
-    scheduler.py             priority lanes and the job runner
-    auth.py                  bearer tokens to people and priority classes
-    tools.py                 MCP tools
-    server.py                HTTP app: MCP, auth, status page
-    repos.py, search.py      repo handles and embeddings search
-    sandbox.py               the run tool's container
-    hw.py                    power cap, fans, quiet hours
-    workflows.py             repo watcher and notes digest
-    bench.py, evals/         go/no-go tooling and the eval task set
-    keys.py                  `lyrad key create|revoke` for per-person LiteLLM keys
-  tests/
-lyrac/                       Claude Code plugin
-  .claude-plugin/plugin.json
-  .mcp.json                  connection to lyrad, key from LYRA_API_KEY
-  skills/delegate/           when to delegate and how to check results
-.claude-plugin/marketplace.json   lets this repo act as a plugin marketplace
-deploy/                      setup-lyra.sh, compose.yaml, sandbox/Dockerfile
+software/
+  lyrad/                       Python package (uv project)
+    lyra.example.toml          the one config file, without secrets
+    .env.example               secret names, no values
+    src/lyrad/
+      config.py                lyra.toml schema
+      generate.py              llama-server units, LiteLLM and Open WebUI config
+      providers.py             LiteLLM client and the mock provider
+      structured.py            JSON schema output and validation
+      store.py                 SQLite: jobs, reviews, notes, search index
+      scheduler.py             priority lanes and the job runner
+      auth.py                  bearer tokens to people and priority classes
+      tools.py                 MCP tools
+      server.py                HTTP app: MCP, auth, status page
+      repos.py, search.py      repo handles and embeddings search
+      sandbox.py               the run tool's container
+      hw.py                    power cap, fans, quiet hours
+      workflows.py             repo watcher and notes digest
+      bench.py, evals/         go/no-go tooling and the eval task set
+      keys.py                  `lyrad key create|revoke` for per-person LiteLLM keys
+    tests/
+  lyrac/                       Claude Code plugin
+    .claude-plugin/plugin.json
+    .mcp.json                  connection to lyrad, key from LYRA_API_KEY
+    skills/delegate/           when to delegate and how to check results
+  deploy/                      setup-lyra.sh, compose.yaml, sandbox/Dockerfile
+.claude-plugin/marketplace.json   at the repo root, where Claude Code looks for it
+.github/workflows/lyrad.yml       CI for software/, at the root where GitHub looks for it
 ```
 
 ## lyrad
@@ -114,7 +116,7 @@ The task set covers code review and repo questions (Python, TypeScript, C), draf
 
 ### Config sketch
 
-Full example: [lyrad/lyra.example.toml](../lyrad/lyra.example.toml).
+Full example: [software/lyrad/lyra.example.toml](../software/lyrad/lyra.example.toml).
 
 ```toml
 [gpu0]

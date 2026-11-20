@@ -4,7 +4,7 @@
   "plugins": [
     {
       "name": "lyrac",
-      "source": "./lyrac",
+      "source": "./software/lyrac",
       "description": "Delegate work from Claude Code to Lyra, a home AI server, over Tailscale."
     }
   ]

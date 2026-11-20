@@ -12,7 +12,7 @@ Lyra is a compact AI server I'm building with my roommate Krish in our dorm in M
 
 Two passive AMD Radeon Instinct MI25 cards (16 GB HBM2 each, 32 GB total) sit in a Cooler Master Q300L V3 case. A 3D-printed duct with a divider feeds each card its own airflow channel. Full parts list, prices and risks: [Lyra spec v2](docs/lyra-spec-v2.pdf). Earlier versions are in [docs/archive-specs](docs/archive-specs/).
 
-## How it works
+## Functionality
 
 ```mermaid
 flowchart LR
@@ -47,9 +47,9 @@ No router ports are opened. GPU 0's model is chosen on paper and gets a go/no-go
 
 | Path | What it is |
 |---|---|
-| [lyrad/](lyrad/) | The daemon: MCP server, job queue, sandbox, power and fan control, workflows, bench and eval |
-| [lyrac/](lyrac/) | Claude Code plugin: the MCP connection and a `delegate` skill |
-| [deploy/](deploy/) | Ubuntu setup script, Docker Compose file for LiteLLM and Open WebUI, sandbox image |
+| [software/lyrad](software/lyrad/) | The daemon: MCP server, job queue, sandbox, power and fan control, workflows, bench and eval |
+| [software/lyrac](software/lyrac/) | Claude Code plugin: the MCP connection and a `delegate` skill |
+| [software/deploy](software/deploy/) | Ubuntu setup script, Docker Compose file for LiteLLM and Open WebUI, sandbox image |
 
 Install the plugin on any device with Tailscale and a Lyra key in `LYRA_API_KEY`:
 
@@ -58,11 +58,30 @@ Install the plugin on any device with Tailscale and a Lyra key in `LYRA_API_KEY`
 /plugin install lyrac@lyra
 ```
 
-Develop `lyrad` with `uv sync` and `uv run pytest` in `lyrad/`. Tests need no models or GPUs.
+Develop `lyrad` with `uv sync` and `uv run pytest` in `software/lyrad/`. Tests need no models or GPUs.
 
 ## Docs
 
-- [Architecture](docs/architecture.md): GPU roles, models, services, ports, request flows, security.
-- [Lyra software](docs/lyra-software.md): design of `lyrad` (server) and `lyrac` (Claude Code plugin).
-- [Benchmarks](docs/benchmarks.md): GPU 0 go/no-go and measured results.
-- [Purchases](docs/purchases.md): every part bought.
+| Doc | What it covers |
+|---|---|
+| [Architecture](docs/architecture.md) | GPU roles, models, services, ports, request flows, security |
+| [Lyra software](docs/lyra-software.md) | Design of `lyrad` (server) and `lyrac` (Claude Code plugin) |
+| [Benchmarks](docs/benchmarks.md) | GPU 0 go/no-go procedure and measured results |
+| [Purchases](docs/purchases.md) | Every part bought, with credits |
+| [Spec v2](docs/lyra-spec-v2.pdf) | Current parts list, prices and risks |
+| [Archived specs](docs/archive-specs/) | Earlier spec versions |
+
+## Repo Roadmap
+
+```
+Lyra-Server/
+├── README.md          this page: what Lyra is, how it works, its software and docs
+├── CLAUDE.md          working notes for Claude Code: spec, decisions, status, file map
+├── .claude-plugin/    plugin marketplace, so any device can install lyrac from this repo
+├── .github/           CI that lints and tests the software on every push
+├── docs/              architecture, software design, benchmarks, specs, purchases
+└── software/          everything that runs on Lyra or connects to it
+    ├── lyrad/         daemon on Lyra: MCP tools, GPU job queue, sandbox, power and fans
+    ├── lyrac/         Claude Code plugin that connects a device to lyrad and delegates
+    └── deploy/        setup script that turns a fresh Ubuntu install into Lyra
+```

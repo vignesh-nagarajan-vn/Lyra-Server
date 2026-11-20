@@ -9,16 +9,19 @@ import pytest
 from lyrad.cli import main
 from lyrad.keys import create_key, load_env_file, revoke_key
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]  # repo root
+SW = ROOT / "software"
 
 
 def test_plugin_files():
-    plugin = json.loads((ROOT / "lyrac/.claude-plugin/plugin.json").read_text())
+    plugin = json.loads((SW / "lyrac/.claude-plugin/plugin.json").read_text())
     assert plugin["name"] == "lyrac"
     market = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text())
     assert market["name"] == "lyra"
-    assert market["plugins"][0] == {**market["plugins"][0], "name": "lyrac", "source": "./lyrac"}
-    mcp = json.loads((ROOT / "lyrac/.mcp.json").read_text())["mcpServers"]["lyra"]
+    entry = market["plugins"][0]
+    assert entry["name"] == "lyrac" and entry["source"] == "./software/lyrac"
+    assert (ROOT / entry["source"] / ".claude-plugin/plugin.json").exists()
+    mcp = json.loads((SW / "lyrac/.mcp.json").read_text())["mcpServers"]["lyra"]
     assert mcp["type"] == "http" and mcp["url"].endswith(":8090/mcp}")
     assert mcp["headers"]["Authorization"] == "Bearer ${LYRA_API_KEY}"
 
@@ -29,7 +32,7 @@ def test_skill_names_real_tools():
     from lyrad.auth import StaticAuth
     from lyrad.server import build_mcp
 
-    text = (ROOT / "lyrac/skills/delegate/SKILL.md").read_text(encoding="utf-8")
+    text = (SW / "lyrac/skills/delegate/SKILL.md").read_text(encoding="utf-8")
     front = re.match(r"^---\nname: (\S+)\ndescription: (.+?)\n---\n", text, re.S)
     assert front and front.group(1) == "delegate" and len(front.group(2)) < 1024
     # build_mcp only stores the Lyra object; no tool is called here.
@@ -41,7 +44,7 @@ def test_skill_names_real_tools():
 
 
 def test_setup_script_is_lf_and_has_steps():
-    raw = (ROOT / "deploy/setup-lyra.sh").read_bytes()
+    raw = (SW / "deploy/setup-lyra.sh").read_bytes()
     assert b"\r\n" not in raw and raw.startswith(b"#!/usr/bin/env bash")
     steps = re.search(rb"STEPS_ALL=\(([^)]*)\)", raw).group(1).split()
     for s in steps:

@@ -1,5 +1,5 @@
 # Image for lyrad's `run` tool and `execute` jobs. Built by the lyra user's rootless Docker:
-#   docker build -t lyra-sandbox:latest deploy/sandbox
+#   docker build -t lyra-sandbox:latest software/deploy/sandbox
 # CPU only: ROCm no longer supports the MI25, so no GPU frameworks here.
 FROM python:3.12-slim
 

@@ -108,24 +108,93 @@ MI25 #1 of 2 bought 2026-11-18 ($81.18 paid, $50 promo confirmed), arriving Nov 
 ## Open work
 
 - Duct CAD (two-channel, covers both card ends). Design from measured parts, not spec sheets.
-- First run on hardware: `deploy/setup-lyra.sh`, then bench, eval and fan control on the real cards. None of it has run on Linux or an MI25 yet.
+- First run on hardware: `software/deploy/setup-lyra.sh`, then bench, eval and fan control on the real cards. None of it has run on Linux or an MI25 yet.
 - Pin the llama.cpp ref and Docker image digests once a build passes the go/no-go.
-- Pick the notes digest source. Add real eval samples to `lyrad/src/lyrad/evals/tasks.py`.
+- Pick the notes digest source. Add real eval samples to `software/lyrad/src/lyrad/evals/tasks.py`.
 
 ## Future work
 
 - Delegation from Claude on phone or claude.ai: those run on Anthropic's servers and can't reach the tailnet, so the lyra MCP server would need a Funnel URL with proper sign-in (OAuth). Not in v1.
 
-## Repo
+## Repo map
 
-| Path | Contents |
-|---|---|
-| `README.md` | Public overview |
-| `docs/architecture.md` | System design: GPU roles, services, ports, request flows, security |
-| `docs/lyra-software.md` | `lyrad` and `lyrac` design |
-| `docs/benchmarks.md` | GPU 0 go/no-go procedure and results |
-| `lyrad/` | Python package (uv). `cd lyrad && uv sync && uv run pytest`: mock provider and fake sysfs, no GPU or model needed. On Windows run the CLI as `uv run python -m lyrad.cli`; Application Control blocks the `lyrad.exe` shim |
-| `lyrac/` | Claude Code plugin. `.claude-plugin/marketplace.json` makes the repo its marketplace |
-| `deploy/` | `setup-lyra.sh` (Ubuntu 24.04, runs by step), `compose.yaml`, `sandbox/Dockerfile`. Shell files stay LF (`.gitattributes`) |
+Every tracked file. Update this tree when files are added, moved or removed.
 
-Specs are named `lyra-spec-vN.pdf`. Spec v2's software page predates the 2026-11-20 decisions (router plan); the docs above win until a v3. The schematic source is `docs/images/lyra-build-schematic.svg` (to scale, seen through the glass side, front on the right); its PNG is used in the README and on spec page 2.
+```
+Lyra-Server/
+├── README.md                          public overview (has a short repo map)
+├── CLAUDE.md                          this file
+├── .gitattributes                     LF line endings; shell scripts must stay LF
+├── .gitignore
+├── .claude-plugin/
+│   └── marketplace.json               plugin marketplace; must stay at the root
+├── .github/workflows/
+│   └── lyrad.yml                      CI for software/ (ruff, pytest, bash -n); must stay at the root
+├── docs/
+│   ├── architecture.md                GPU roles, models, services, ports, request flows, security
+│   ├── lyra-software.md               lyrad and lyrac design
+│   ├── benchmarks.md                  GPU 0 go/no-go procedure and results
+│   ├── purchases.md                   purchase log and credits
+│   ├── lyra-spec-v2.pdf               current spec (software page is stale until v3)
+│   ├── archive-specs/
+│   │   └── lyra-spec-v1.pdf
+│   └── images/
+│       ├── lyra-build-schematic.svg   schematic source: to scale, glass side, front on the right
+│       └── lyra-build-schematic.png   render used in the README and spec page 2
+└── software/
+    ├── lyrad/                         Python 3.12 package, uv
+    │   ├── README.md
+    │   ├── pyproject.toml
+    │   ├── uv.lock
+    │   ├── lyra.example.toml          the one config; copied to /etc/lyra/lyra.toml
+    │   ├── .env.example               secret names; copied to /etc/lyra/lyra.env
+    │   ├── src/lyrad/
+    │   │   ├── __init__.py
+    │   │   ├── cli.py                 check, serve, gen, bench, eval run|pack|report, key create|revoke
+    │   │   ├── config.py              lyra.toml schema (pydantic, extra keys rejected)
+    │   │   ├── generate.py            llama-server and lyrad units, litellm.yaml, openwebui.env
+    │   │   ├── server.py              Starlette app: /mcp (MCP SDK 2.x), bearer auth, /status
+    │   │   ├── tools.py               Lyra class: lanes, every tool's logic, job handlers
+    │   │   ├── auth.py                Caller; LiteLLMAuth (/key/info) and StaticAuth (tests)
+    │   │   ├── keys.py                LiteLLM /key/generate and /key/delete
+    │   │   ├── providers.py           LiteLLMProvider, MockProvider, hash embeddings
+    │   │   ├── structured.py          JSON parse, schema check, one retry
+    │   │   ├── prompts.py             SYSTEM prompt, REVIEW_SCHEMA, DIGEST_SCHEMA
+    │   │   ├── scheduler.py           Lane (priority semaphore) and Scheduler (job runner)
+    │   │   ├── store.py               SQLite: jobs, reviews, notes, chunks, kv
+    │   │   ├── repos.py               RepoManager: GitHub clones, handles, safe reads
+    │   │   ├── search.py              chunking and cosine search
+    │   │   ├── sandbox.py             DockerRunner (rootless, no network), LocalRunner (tests only)
+    │   │   ├── hw.py                  hwmon sensors, PowerController, FanChip, quiet hours
+    │   │   ├── workflows.py           RepoWatcher, NotesDigest
+    │   │   ├── bench.py               server-timed pp512/tg128, long-prompt test, llama-bench option
+    │   │   └── evals/
+    │   │       ├── __init__.py
+    │   │       ├── tasks.py           19 tasks in 6 sections, checks and rubrics
+    │   │       └── runner.py          run, blind A/B pack, report
+    │   └── tests/
+    │       ├── conftest.py            example config, fake sysfs builder
+    │       ├── test_config.py
+    │       ├── test_generate.py
+    │       ├── test_providers.py
+    │       ├── test_store_scheduler.py
+    │       ├── test_hw_bench.py
+    │       ├── test_evals.py          gold answers must pass every check
+    │       ├── test_tools.py
+    │       ├── test_sandbox_power.py
+    │       ├── test_workflows.py
+    │       ├── test_auth_server.py    includes a full MCP round trip over HTTP
+    │       └── test_plugin_keys.py    plugin files, skill vs tool names, setup script
+    ├── lyrac/                         Claude Code plugin
+    │   ├── .claude-plugin/plugin.json
+    │   ├── .mcp.json                  http://lyra:8090/mcp, Bearer ${LYRA_API_KEY}
+    │   └── skills/delegate/SKILL.md
+    └── deploy/
+        ├── setup-lyra.sh              Ubuntu 24.04 setup by step; executable bit set in git
+        ├── compose.yaml               LiteLLM, Postgres, Open WebUI on host network
+        └── sandbox/Dockerfile         lyra-sandbox image (CPU Python and ML libraries)
+```
+
+- Tests: `cd software/lyrad && uv sync && uv run pytest`. No GPU, model or Docker needed.
+- On Windows run the CLI as `uv run python -m lyrad.cli`; Application Control blocks the `lyrad.exe` shim.
+- Specs are named `lyra-spec-vN.pdf`; old ones go in `docs/archive-specs/`. Docs win over spec v2's software page until v3.

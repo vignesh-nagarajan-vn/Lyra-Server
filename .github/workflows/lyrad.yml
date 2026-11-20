@@ -2,16 +2,16 @@ name: lyrad
 
 on:
   push:
-    paths: ["lyrad/**", "lyrac/**", "deploy/**", ".claude-plugin/**", ".github/workflows/lyrad.yml"]
+    paths: ["software/**", ".claude-plugin/**", ".github/workflows/lyrad.yml"]
   pull_request:
-    paths: ["lyrad/**", "lyrac/**", "deploy/**", ".claude-plugin/**", ".github/workflows/lyrad.yml"]
+    paths: ["software/**", ".claude-plugin/**", ".github/workflows/lyrad.yml"]
 
 jobs:
   test:
     runs-on: ubuntu-24.04
     defaults:
       run:
-        working-directory: lyrad
+        working-directory: software/lyrad
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
