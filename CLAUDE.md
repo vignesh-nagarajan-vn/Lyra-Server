@@ -59,7 +59,7 @@ BIOS with one card, Ubuntu, one-card thermal test, card 2 + duct, llama.cpp (Vul
 
 ## Purchases
 
-Log every buy in [docs/purchases.md](docs/purchases.md): date, seller, item/shipping/tax, total paid. Cashback and promo credits go in its Pending credits table and are never subtracted from paid totals. Keep order numbers out of the repo (public on GitHub).
+Log every buy in [docs/purchases.md](docs/purchases.md): date, seller, item/shipping/tax, total paid. Cashback and promo credits go in its Credits table (status Pending or Confirmed) and are never subtracted from paid totals. Keep order numbers out of the repo (public on GitHub).
 
 ## Status (2026-11-19)
 
