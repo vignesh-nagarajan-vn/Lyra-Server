@@ -81,9 +81,9 @@ BIOS with one card, Ubuntu, llama.cpp (Vulkan), one-card thermal test + GPU 0 go
 
 Log every buy in [docs/purchases.md](docs/purchases.md): date, seller, item/shipping/tax, total paid. Cashback and promo credits go in its Credits table (status Pending or Confirmed) and are never subtracted from paid totals. Keep order numbers out of the repo (public on GitHub).
 
-## Status (2026-11-19)
+## Status (2026-11-20)
 
-GPU 1 of 2 bought 2026-11-18 ($81.18 paid). Rest of the build on hold. Krish is providing his old, functional motherboard, CPU and 16 GB DDR4 (models not yet known). Check them against these (also in the spec); buy a B360M DS3H + i3-8100 bundle only if his board fails:
+MI25 #1 of 2 bought 2026-11-18 ($81.18 paid, $50 promo confirmed), arriving Nov 21-28. Rest of the build on hold. "MI25 #1/#2" names the physical cards; "GPU 0/1" names roles. Krish is providing his old, functional motherboard, CPU and 16 GB DDR4; models expected Monday 2026-11-23. Check them against these (also in the spec); buy a B360M DS3H + i3-8100 bundle only if his board fails:
 
 - mATX. The Q300L V3 does not take ATX.
 - Two full-length x16 slots with one slot between them (positions 1 and 3), so two dual-slot cards fit.

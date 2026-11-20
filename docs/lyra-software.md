@@ -78,7 +78,7 @@ slots = 1
 
 [gpu1]
 model = "gemma-4-E4B-it-Q8_0.gguf"
-ctx = 16384
+ctx = 65536       # 16K per slot
 slots = 4
 
 [embeddings]
@@ -94,7 +94,7 @@ quiet_cap_watts = 110
 order = ["owner", "friends", "background"]
 ```
 
-Values are placeholders until the bench runs.
+Values are placeholders until the bench runs. `ctx` is the total for the server: `llama-server` splits it evenly across slots, so the generator passes it as `-c` unchanged.
 
 ## lyrac
 
