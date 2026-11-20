@@ -3,7 +3,11 @@
 from __future__ import annotations
 
 import argparse
+import asyncio
+import json
+import os
 import sys
+from pathlib import Path
 
 from .config import load_config
 
@@ -29,6 +33,62 @@ def cmd_gen(args: argparse.Namespace) -> int:
     return 0
 
 
+def _data_dir(args: argparse.Namespace, sub: str) -> Path:
+    if getattr(args, "out", None):
+        return Path(args.out)
+    return Path(load_config(args.config).paths.data_dir) / sub
+
+
+def cmd_bench(args: argparse.Namespace) -> int:
+    from .bench import markdown_row, run_bench
+
+    cfg = load_config(args.config)
+    r = run_bench(cfg, args.server, args.label, _data_dir(args, "bench"),
+                  model_file=args.model_file, use_llama_bench=args.llama_bench,
+                  long_tokens=args.long_tokens)
+    print(json.dumps(r, indent=2))
+    print("\nbenchmarks.md row:\n" + markdown_row(r))
+    return 0
+
+
+def _eval_provider(args: argparse.Namespace):
+    from .providers import LiteLLMProvider, MockProvider
+
+    if args.mock:
+        return MockProvider()
+    base = args.base_url or load_config(args.config).litellm.url
+    key = os.environ.get("LYRA_EVAL_KEY") or os.environ.get("LITELLM_MASTER_KEY")
+    return LiteLLMProvider(base, key)
+
+
+def cmd_eval_run(args: argparse.Namespace) -> int:
+    from .evals.runner import run_eval, select_tasks
+
+    tasks = select_tasks(args.section, args.task)
+    if not tasks:
+        print("lyrad: no tasks match", file=sys.stderr)
+        return 1
+    asyncio.run(run_eval(_eval_provider(args), args.model, args.label,
+                         _data_dir(args, "evals/runs"), tasks=tasks))
+    return 0
+
+
+def cmd_eval_pack(args: argparse.Namespace) -> int:
+    from .evals.runner import make_pack
+
+    pack = make_pack(args.run_a, args.run_b, args.out)
+    print(f"pack: {pack}\nOpen a Claude Code session in that folder and ask it to follow "
+          "JUDGE.md, then run: lyrad eval report <pack>")
+    return 0
+
+
+def cmd_eval_report(args: argparse.Namespace) -> int:
+    from .evals.runner import report
+
+    print(report(args.pack, args.scores))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="lyrad", description="Lyra daemon and tools")
     p.add_argument("--config", default=DEFAULT_CONFIG, help="path to lyra.toml")
@@ -39,6 +99,37 @@ def build_parser() -> argparse.ArgumentParser:
     g = sub.add_parser("gen", help="write service configs from lyra.toml")
     g.add_argument("--out", default="/etc/lyra/generated")
     g.set_defaults(func=cmd_gen)
+
+    b = sub.add_parser("bench", help="measure one model server")
+    b.add_argument("server", choices=["gpu0", "gpu1", "embeddings"])
+    b.add_argument("--label", required=True)
+    b.add_argument("--model-file", help="record a different model file than lyra.toml's")
+    b.add_argument("--llama-bench", action="store_true",
+                   help="use llama-bench instead (stop this card's llama-server first)")
+    b.add_argument("--long-tokens", type=int, help="long-prompt size (default: one full slot)")
+    b.add_argument("--out", help="results folder (default: <data_dir>/bench)")
+    b.set_defaults(func=cmd_bench)
+
+    e = sub.add_parser("eval", help="run, pack and report the eval task set")
+    esub = e.add_subparsers(dest="eval_cmd", required=True)
+    er = esub.add_parser("run", help="run the task set on one model")
+    er.add_argument("--model", required=True, help="model name, e.g. lyra-main")
+    er.add_argument("--label", required=True, help="name for this run, e.g. gemma-26b")
+    er.add_argument("--base-url", help="OpenAI-compatible base URL (default: LiteLLM)")
+    er.add_argument("--section", action="append", help="only these sections (repeatable)")
+    er.add_argument("--task", action="append", help="only these task ids (repeatable)")
+    er.add_argument("--mock", action="store_true", help="use the mock provider")
+    er.add_argument("--out", help="runs folder (default: <data_dir>/evals/runs)")
+    er.set_defaults(func=cmd_eval_run)
+    ep = esub.add_parser("pack", help="blind A/B pack from two runs for Claude Code to score")
+    ep.add_argument("run_a")
+    ep.add_argument("run_b")
+    ep.add_argument("--out", help="packs folder (default: next to the runs folder)")
+    ep.set_defaults(func=cmd_eval_pack)
+    eo = esub.add_parser("report", help="unblind a scored pack")
+    eo.add_argument("pack")
+    eo.add_argument("--scores", help="scores file (default: <pack>/scores.json)")
+    eo.set_defaults(func=cmd_eval_report)
     return p
 
 
