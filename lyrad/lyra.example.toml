@@ -1,0 +1,87 @@
+# Lyra's one config file. Copy to /etc/lyra/lyra.toml. Secrets go in /etc/lyra/lyra.env.
+# Values are placeholders until `lyrad bench` runs on the real cards.
+
+[server]
+host = "127.0.0.1"   # tailscale serve publishes it on the tailnet
+port = 8090
+
+[litellm]
+url = "http://127.0.0.1:4000"
+port = 4000
+
+[auth]
+mode = "litellm"     # bearer tokens are LiteLLM virtual keys with metadata lyra_class
+
+[paths]
+llama_cpp_bin = "/opt/llama.cpp/build/bin"
+models_dir = "/srv/lyra/models"
+data_dir = "/var/lib/lyra"
+scratch_dir = "/var/lib/lyra/scratch"
+datasets_dir = "/srv/lyra/datasets"
+
+# ctx is the server total. llama-server splits it evenly across slots.
+[gpu0]
+model = "gemma-4-26B-A4B-it-qat-q4_0.gguf"
+fallback = "gpt-oss-20b-MXFP4.gguf"
+use_fallback = false  # true if Gemma fails the go/no-go
+alias = "lyra-main"
+port = 8080
+ctx = 32768
+slots = 1
+device = "Vulkan0"    # check with: llama-server --list-devices
+
+[gpu1]
+model = "gemma-4-E4B-it-Q8_0.gguf"
+alias = "lyra-bulk"
+port = 8081
+ctx = 65536           # 16K per slot
+slots = 4
+device = "Vulkan1"
+
+[embeddings]
+model = "Qwen3-Embedding-0.6B-Q8_0.gguf"
+alias = "lyra-embed"
+port = 8082
+ctx = 8192
+device = "none"
+gpu_layers = 0
+flash_attn = false
+embedding = true
+
+[power]
+cap_watts = 140
+quiet_hours = "23:00-08:00"
+quiet_cap_watts = 110
+hard_junction_c = 100
+hard_memory_c = 90
+cards = []            # PCI addresses, gpu0 first; empty = sorted order
+
+[fans]
+enabled = true        # false: fixed BIOS fan speed, lyrad manages power only
+hwmon_name = "it8686" # Super I/O chip name in /sys/class/hwmon/*/name
+pwm = ["pwm2", "pwm3"]
+junction_curve = [[50, 25], [70, 45], [85, 75], [95, 100]]
+memory_curve = [[50, 25], [70, 50], [80, 80], [85, 100]]
+min_duty = 20
+quiet_max_duty = 55
+
+[sandbox]
+image = "lyra-sandbox:latest"
+cpus = 4.0
+memory = "6g"
+timeout_seconds = 300
+allowed_classes = ["owner"]
+
+[jobs]
+retention_hours = 72
+execute_max_runs = 3
+
+[workflows.repo_watcher]
+enabled = false
+repos = []            # e.g. ["vignesh-nagarajan-vn/Lyra-Server"]
+interval_minutes = 30
+
+[workflows.notes_digest]
+enabled = false
+path = "/srv/lyra/notes"
+interval_minutes = 60

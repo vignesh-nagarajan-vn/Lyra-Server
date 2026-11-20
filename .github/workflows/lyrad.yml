@@ -1,0 +1,22 @@
+name: lyrad
+
+on:
+  push:
+    paths: ["lyrad/**", ".github/workflows/lyrad.yml"]
+  pull_request:
+    paths: ["lyrad/**", ".github/workflows/lyrad.yml"]
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: lyrad
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run pytest -q

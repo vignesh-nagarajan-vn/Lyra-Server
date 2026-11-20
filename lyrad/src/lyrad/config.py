@@ -1,0 +1,268 @@
+"""lyra.toml schema. Secrets never live here; they come from the environment (see .env.example)."""
+
+from __future__ import annotations
+
+import re
+import tomllib
+from pathlib import Path
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+QUIET_RE = re.compile(r"^([01]\d|2[0-3]):([0-5]\d)-([01]\d|2[0-3]):([0-5]\d)$")
+
+
+class Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class ModelServer(Strict):
+    """One llama-server process. `ctx` is the server total; llama-server splits it across slots."""
+
+    model: str
+    fallback: str | None = None
+    use_fallback: bool = False
+    alias: str
+    port: int
+    ctx: int
+    slots: int = 1
+    device: str = "Vulkan0"
+    gpu_layers: int = 99
+    flash_attn: bool = True
+    embedding: bool = False
+    extra_args: list[str] = Field(default_factory=list)
+
+    @property
+    def model_file(self) -> str:
+        if self.use_fallback:
+            if not self.fallback:
+                raise ValueError(f"{self.alias}: use_fallback set without a fallback model")
+            return self.fallback
+        return self.model
+
+    @property
+    def ctx_per_slot(self) -> int:
+        return self.ctx // self.slots
+
+    @model_validator(mode="after")
+    def _check(self) -> ModelServer:
+        if self.slots < 1:
+            raise ValueError(f"{self.alias}: slots must be at least 1")
+        if self.ctx % self.slots:
+            raise ValueError(
+                f"{self.alias}: ctx {self.ctx} does not split evenly over {self.slots} slots"
+            )
+        if self.ctx_per_slot < 2048:
+            raise ValueError(f"{self.alias}: {self.ctx_per_slot} tokens per slot is too small")
+        if self.use_fallback and not self.fallback:
+            raise ValueError(f"{self.alias}: use_fallback is set but no fallback model is given")
+        return self
+
+
+class ServerCfg(Strict):
+    host: str = "127.0.0.1"
+    port: int = 8090
+    # Host headers accepted on /mcp (tailscale serve forwards the tailnet name).
+    allowed_hosts: list[str] = Field(
+        default_factory=lambda: ["127.0.0.1:*", "localhost:*", "lyra:*", "lyra"]
+    )
+
+
+class LiteLLMCfg(Strict):
+    url: str = "http://127.0.0.1:4000"
+    port: int = 4000
+
+
+class AuthCfg(Strict):
+    # litellm: bearer tokens are LiteLLM virtual keys. static: LYRA_STATIC_TOKENS, for tests only.
+    mode: Literal["litellm", "static"] = "litellm"
+    cache_seconds: int = 60
+
+
+class Paths(Strict):
+    llama_cpp_bin: str = "/opt/llama.cpp/build/bin"
+    models_dir: str = "/srv/lyra/models"
+    data_dir: str = "/var/lib/lyra"
+    scratch_dir: str = "/var/lib/lyra/scratch"
+    datasets_dir: str = "/srv/lyra/datasets"
+    lyrad_venv: str = "/opt/lyra/lyrad/.venv"
+    config_file: str = "/etc/lyra/lyra.toml"
+    env_file: str = "/etc/lyra/lyra.env"
+
+
+class PowerCfg(Strict):
+    cap_watts: int = 140
+    quiet_hours: str | None = "23:00-08:00"
+    quiet_cap_watts: int = 110
+    hard_junction_c: float = 100.0
+    hard_memory_c: float = 90.0
+    tick_seconds: float = 5.0
+    # PCI addresses in GPU order (gpu0 first). Empty: all amdgpu cards, sorted by address.
+    cards: list[str] = Field(default_factory=list)
+
+    @field_validator("quiet_hours")
+    @classmethod
+    def _quiet(cls, v: str | None) -> str | None:
+        if v is not None and not QUIET_RE.match(v):
+            raise ValueError("quiet_hours must look like 23:00-08:00")
+        return v
+
+    @model_validator(mode="after")
+    def _caps(self) -> PowerCfg:
+        if not 50 <= self.cap_watts <= 300:
+            raise ValueError("cap_watts must be between 50 and 300 (MI25 rating)")
+        if self.quiet_cap_watts > self.cap_watts:
+            raise ValueError("quiet_cap_watts cannot be above cap_watts")
+        return self
+
+
+Curve = list[tuple[float, float]]
+
+
+class FansCfg(Strict):
+    enabled: bool = True
+    hwmon_name: str = "it8686"
+    pwm: list[str] = Field(default_factory=lambda: ["pwm2", "pwm3"])
+    junction_curve: Curve = Field(default_factory=lambda: [(50, 25), (70, 45), (85, 75), (95, 100)])
+    memory_curve: Curve = Field(default_factory=lambda: [(50, 25), (70, 50), (80, 80), (85, 100)])
+    min_duty: int = 20
+    quiet_max_duty: int = 55
+
+    @field_validator("junction_curve", "memory_curve")
+    @classmethod
+    def _curve(cls, v: Curve) -> Curve:
+        if len(v) < 2:
+            raise ValueError("a fan curve needs at least two points")
+        temps = [t for t, _ in v]
+        duties = [d for _, d in v]
+        if temps != sorted(temps) or len(set(temps)) != len(temps):
+            raise ValueError("fan curve temperatures must strictly increase")
+        if duties != sorted(duties) or not all(0 <= d <= 100 for d in duties):
+            raise ValueError("fan curve duties must be 0-100 and never decrease")
+        return v
+
+
+class SandboxCfg(Strict):
+    docker: str = "docker"
+    image: str = "lyra-sandbox:latest"
+    cpus: float = 4.0
+    memory: str = "6g"
+    pids: int = 256
+    timeout_seconds: int = 300
+    max_output_bytes: int = 256_000
+    allowed_classes: list[str] = Field(default_factory=lambda: ["owner"])
+
+
+class JobsCfg(Strict):
+    retention_hours: int = 72
+    max_running: int = 16
+    execute_max_runs: int = 3
+
+
+class RepoWatcherCfg(Strict):
+    enabled: bool = False
+    repos: list[str] = Field(default_factory=list)
+    interval_minutes: int = 30
+    max_diff_chars: int = 60_000
+    max_reviews_per_poll: int = 5
+
+    @field_validator("repos")
+    @classmethod
+    def _repos(cls, v: list[str]) -> list[str]:
+        for r in v:
+            if not re.fullmatch(r"[\w.-]+/[\w.-]+", r):
+                raise ValueError(f"repo {r!r} must look like owner/name")
+        return v
+
+
+class NotesDigestCfg(Strict):
+    enabled: bool = False
+    path: str = "/srv/lyra/notes"
+    interval_minutes: int = 60
+    extensions: list[str] = Field(default_factory=lambda: [".md", ".txt"])
+    max_file_chars: int = 40_000
+
+
+class WorkflowsCfg(Strict):
+    repo_watcher: RepoWatcherCfg = Field(default_factory=RepoWatcherCfg)
+    notes_digest: NotesDigestCfg = Field(default_factory=NotesDigestCfg)
+
+
+def _gpu0() -> ModelServer:
+    return ModelServer(
+        model="gemma-4-26B-A4B-it-qat-q4_0.gguf",
+        fallback="gpt-oss-20b-MXFP4.gguf",
+        alias="lyra-main",
+        port=8080,
+        ctx=32768,
+        slots=1,
+        device="Vulkan0",
+    )
+
+
+def _gpu1() -> ModelServer:
+    return ModelServer(
+        model="gemma-4-E4B-it-Q8_0.gguf",
+        alias="lyra-bulk",
+        port=8081,
+        ctx=65536,
+        slots=4,
+        device="Vulkan1",
+    )
+
+
+def _embeddings() -> ModelServer:
+    return ModelServer(
+        model="Qwen3-Embedding-0.6B-Q8_0.gguf",
+        alias="lyra-embed",
+        port=8082,
+        ctx=8192,
+        slots=1,
+        device="none",
+        gpu_layers=0,
+        flash_attn=False,
+        embedding=True,
+    )
+
+
+class LyraConfig(Strict):
+    server: ServerCfg = Field(default_factory=ServerCfg)
+    litellm: LiteLLMCfg = Field(default_factory=LiteLLMCfg)
+    auth: AuthCfg = Field(default_factory=AuthCfg)
+    paths: Paths = Field(default_factory=Paths)
+    gpu0: ModelServer = Field(default_factory=_gpu0)
+    gpu1: ModelServer = Field(default_factory=_gpu1)
+    embeddings: ModelServer = Field(default_factory=_embeddings)
+    power: PowerCfg = Field(default_factory=PowerCfg)
+    fans: FansCfg = Field(default_factory=FansCfg)
+    sandbox: SandboxCfg = Field(default_factory=SandboxCfg)
+    jobs: JobsCfg = Field(default_factory=JobsCfg)
+    workflows: WorkflowsCfg = Field(default_factory=WorkflowsCfg)
+
+    @property
+    def model_servers(self) -> dict[str, ModelServer]:
+        return {"gpu0": self.gpu0, "gpu1": self.gpu1, "embeddings": self.embeddings}
+
+    @model_validator(mode="after")
+    def _unique(self) -> LyraConfig:
+        ports = [s.port for s in self.model_servers.values()]
+        ports += [self.server.port, self.litellm.port]
+        if len(set(ports)) != len(ports):
+            raise ValueError(f"ports must be unique, got {ports}")
+        aliases = [s.alias for s in self.model_servers.values()]
+        if len(set(aliases)) != len(aliases):
+            raise ValueError("model aliases must be unique")
+        if not self.embeddings.embedding:
+            raise ValueError("[embeddings] must set embedding = true")
+        return self
+
+
+def load_config(path: str | Path) -> LyraConfig:
+    """Load lyra.toml, filling missing tables from the defaults above."""
+    with open(path, "rb") as f:
+        raw = tomllib.load(f)
+    defaults = LyraConfig().model_dump()
+    for key in ("gpu0", "gpu1", "embeddings"):
+        if key in raw:
+            raw[key] = {**defaults[key], **raw[key]}
+    return LyraConfig.model_validate(raw)
