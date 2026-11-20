@@ -51,7 +51,8 @@ Streamable HTTP at `/mcp` on `:8090`, bound to localhost and published on the ta
 | `submit` | task, inputs or repo handle, schema, `execute` | job id | queue |
 | `status` | job id | state, progress | |
 | `result` | job id | output, model used, tokens, time | |
-| `map` | prompt template, items, schema | one result per item | GPU 1, 4 slots in parallel |
+| `cancel` | job id | whether it was cancelled | |
+| `map` | prompt template with `{item}`, items, schema | job id; `result` has one entry per item | GPU 1, 4 slots in parallel |
 | `repo` | git URL, branch or commit | handle and file list | Lyra disk |
 | `search` | query, corpus (`notes` or a repo handle) | ranked chunks | CPU embeddings |
 | `run` | code or command, files, repo handle | stdout, stderr, exit code, output files | sandbox |

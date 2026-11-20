@@ -33,6 +33,20 @@ def cmd_gen(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_serve(args: argparse.Namespace) -> int:
+    import logging
+
+    import uvicorn
+
+    from .server import build_app, build_lyra, make_auth
+
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+    cfg = load_config(args.config)
+    app = build_app(build_lyra(cfg), make_auth(cfg), cfg)
+    uvicorn.run(app, host=cfg.server.host, port=cfg.server.port, log_level="info")
+    return 0
+
+
 def _data_dir(args: argparse.Namespace, sub: str) -> Path:
     if getattr(args, "out", None):
         return Path(args.out)
@@ -95,6 +109,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="cmd", required=True)
 
     sub.add_parser("check", help="validate lyra.toml").set_defaults(func=cmd_check)
+    sub.add_parser("serve", help="run the daemon").set_defaults(func=cmd_serve)
 
     g = sub.add_parser("gen", help="write service configs from lyra.toml")
     g.add_argument("--out", default="/etc/lyra/generated")

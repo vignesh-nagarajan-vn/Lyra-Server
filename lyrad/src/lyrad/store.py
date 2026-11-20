@@ -174,6 +174,10 @@ class Store:
     def has_corpus(self, corpus: str) -> bool:
         return bool(self._q("SELECT 1 FROM chunks WHERE corpus = ? LIMIT 1", (corpus,)))
 
+    def corpora(self, prefix: str = "") -> list[str]:
+        rows = self._q("SELECT DISTINCT corpus FROM chunks WHERE corpus LIKE ?", (prefix + "%",))
+        return [r["corpus"] for r in rows]
+
     def delete_corpus(self, corpus: str) -> None:
         self._q("DELETE FROM chunks WHERE corpus = ?", (corpus,))
 

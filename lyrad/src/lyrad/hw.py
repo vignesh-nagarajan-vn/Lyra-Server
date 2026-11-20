@@ -2,8 +2,17 @@
 
 from __future__ import annotations
 
+import asyncio
+import contextlib
+import datetime as dt
+import logging
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
+
+from .config import FansCfg, PowerCfg
+
+log = logging.getLogger("lyrad.hw")
 
 
 def _read(p: Path) -> str | None:
@@ -92,3 +101,131 @@ def find_gpus(sysfs: str | Path = "/sys", order: list[str] | None = None) -> lis
     found = {_pci_slot(h / "device"): h for h in find_hwmon(sysfs, "amdgpu")}
     pcis = [p for p in (order or []) if p in found] or sorted(found)
     return [Gpu(i, pci, found[pci]) for i, pci in enumerate(pcis)]
+
+
+# Control: power caps, duct fans, quiet hours.
+
+def interp(curve: list[tuple[float, float]], x: float) -> float:
+    """Linear interpolation on a (temperature, duty) curve, flat beyond the ends."""
+    if x <= curve[0][0]:
+        return curve[0][1]
+    for (t0, d0), (t1, d1) in zip(curve, curve[1:], strict=False):
+        if x <= t1:
+            return d0 + (d1 - d0) * (x - t0) / (t1 - t0)
+    return curve[-1][1]
+
+
+def in_quiet_hours(spec: str | None, now: dt.time) -> bool:
+    if not spec:
+        return False
+    start_s, end_s = spec.split("-")
+    start = dt.time(*map(int, start_s.split(":")))
+    end = dt.time(*map(int, end_s.split(":")))
+    if start <= end:
+        return start <= now < end
+    return now >= start or now < end  # wraps past midnight
+
+
+class FanChip:
+    """PWM channels on the motherboard's Super I/O chip (it87 driver)."""
+
+    def __init__(self, hwmon: Path, channels: list[str]):
+        self.hwmon = hwmon
+        self.channels = channels
+        self._saved = {ch: _read(hwmon / f"{ch}_enable") for ch in channels}
+
+    def set_duty(self, pct: float) -> None:
+        value = str(round(max(0.0, min(100.0, pct)) * 255 / 100))
+        for ch in self.channels:
+            if _read(self.hwmon / f"{ch}_enable") != "1":
+                (self.hwmon / f"{ch}_enable").write_text("1")  # manual
+            (self.hwmon / ch).write_text(value)
+
+    def restore(self) -> None:
+        for ch, mode in self._saved.items():
+            if mode is not None:
+                (self.hwmon / f"{ch}_enable").write_text(mode)
+
+
+class PowerController:
+    def __init__(self, power: PowerCfg, fans: FansCfg, sysfs: str | Path = "/sys",
+                 clock: Callable[[], dt.datetime] = dt.datetime.now):
+        self.power = power
+        self.fans_cfg = fans
+        self.sysfs = Path(sysfs)
+        self.clock = clock
+        self.gpus = find_gpus(sysfs, power.cards)
+        self.fans: FanChip | None = None
+        if fans.enabled:
+            chips = find_hwmon(sysfs, fans.hwmon_name)
+            if chips:
+                self.fans = FanChip(chips[0], fans.pwm)
+        self.state: dict = {}
+        self.errors: list[str] = []
+        if fans.enabled and not self.fans:
+            self._error(f"fan chip {fans.hwmon_name!r} not found; fans stay on the BIOS curve")
+        if not self.gpus:
+            self._error("no amdgpu cards found")
+
+    def _set_cap(self, gpu: Gpu, watts: float) -> float:
+        rng = gpu.cap_range()
+        if rng:
+            watts = max(rng[0], min(rng[1], watts))
+        if gpu.cap_watts() != watts:
+            try:
+                (gpu.hwmon / "power1_cap").write_text(str(int(watts * 1e6)))
+            except OSError as e:
+                self._error(f"gpu{gpu.index} power1_cap: {e}")
+        return watts
+
+    def _error(self, msg: str) -> None:
+        if msg not in self.errors:
+            log.warning(msg)
+            self.errors.append(msg)
+
+    def tick(self) -> dict:
+        quiet = in_quiet_hours(self.power.quiet_hours, self.clock().time())
+        snaps = [g.snapshot() for g in self.gpus]
+        junction = max((s["junction_c"] or 0 for s in snaps), default=0)
+        mem = max((s["mem_c"] or 0 for s in snaps), default=0)
+        emergency = junction >= self.power.hard_junction_c or mem >= self.power.hard_memory_c
+        target = self.power.quiet_cap_watts if quiet else self.power.cap_watts
+        caps = []
+        for g in self.gpus:
+            if emergency:
+                rng = g.cap_range()
+                target_g = rng[0] if rng else min(target, 90)
+            else:
+                target_g = target
+            caps.append(self._set_cap(g, target_g))
+        duty = None
+        if self.fans:
+            f = self.fans_cfg
+            duty = max(interp(f.junction_curve, junction), interp(f.memory_curve, mem),
+                       f.min_duty)
+            if emergency:
+                duty = 100.0
+            elif quiet:
+                duty = min(duty, f.quiet_max_duty)
+            try:
+                self.fans.set_duty(duty)
+            except OSError as e:
+                self._error(f"fans: {e}")
+            duty = round(duty, 1)
+        self.state = {"quiet": quiet, "emergency": emergency, "fan_duty": duty,
+                      "fans": "lyrad" if self.fans else "bios", "caps_w": caps, "gpus": snaps,
+                      "errors": self.errors[-5:]}
+        return self.state
+
+    async def run(self) -> None:
+        try:
+            while True:
+                try:
+                    self.tick()
+                except Exception as e:  # noqa: BLE001 - keep controlling on bad reads
+                    self._error(f"tick: {e}")
+                await asyncio.sleep(self.power.tick_seconds)
+        finally:
+            if self.fans:
+                with contextlib.suppress(OSError):
+                    self.fans.restore()  # hand the fans back to the BIOS curve
