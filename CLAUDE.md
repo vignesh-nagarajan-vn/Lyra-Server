@@ -9,13 +9,14 @@ Agent context for Lyra-Server. Read first every session.
 
 ## Goal
 
-A home AI server, reached from Vignesh's laptop, that offloads AI workloads and runs SLM workflows 24/7. Requirements:
+A home AI server that any of Vignesh's devices (and friends) can reach to offload and delegate AI work, including from Claude Code, and that runs SLM workflows 24/7. Nothing heavy runs on client devices. Requirements:
 
 - Under $500 total.
 - Small and compact.
 - Aesthetic (personal preference).
 - Quiet: a hum under max load is the ceiling.
-- Most important: runs real models in a split workflow (a router model and a worker model on separate GPUs).
+- Most important: runs real models in a split workflow: a main worker and a bulk worker on separate GPUs. Claude (or the gateway) does the routing, so no GPU is spent on a router model.
+- Model choice: the most capable models that fit without a real quality loss (native 4-bit or QAT, no aggressive quants).
 
 ## Current spec: v2 (2026-11-19)
 
@@ -38,12 +39,31 @@ Location: Vignesh's dorm, Mosher Hall, Texas A&M, built with his roommate Krish.
 
 ## Software plan
 
-- Ubuntu Server 24.04, in-kernel amdgpu + Mesa RADV Vulkan. ROCm dropped MI25, so no CUDA/ROCm: no PyTorch, fine-tuning or vLLM.
-- llama.cpp with `GGML_VULKAN=ON`, one `llama-server` per GPU (OpenAI-compatible). llama-swap optional.
-- GPU 0 (slot 1): `:8080` worker model (9-20B, e.g. GPT-OSS-20B MoE ~55 tok/s at 170 W). GPU 1 (slot 3): `:8081` router model (4B, ~50 tok/s).
-- Access over Tailscale with `--api-key`. No router ports opened.
-- Friend access (added 2026-11-17): unique HTTPS link via Tailscale Funnel to a gateway (Open WebUI for chat, LiteLLM for API keys). Per-person credentials generated and revoked at will, rate-limited. Funnel is the only public entry point. Check TAMU network rules on hosting a public endpoint from the dorm.
-- systemd services, 140 W cap at boot via `power1_cap`, fan script ramps duct fans from GPU temp.
+Details: [docs/architecture.md](docs/architecture.md) and [docs/lyra-software.md](docs/lyra-software.md).
+
+| Where | Port | Role | Model (decided 2026-11-20) |
+|---|---|---|---|
+| GPU 0, slot 1 | 8080 | Main worker | Gemma 4 26B-A4B QAT Q4_0 (14.4 GB), 32K context, 1 slot. Fallback: GPT-OSS-20B MXFP4 |
+| GPU 1, slot 3 | 8081 | Bulk worker, routing for friends and workflows | One Gemma 4 E4B Q8_0 (8.2 GB), 4 slots. Not two copies |
+| CPU | 8082 | Embeddings for `lyrad` search | Qwen3-Embedding-0.6B Q8_0 (~640 MB, 32K context) |
+
+GPU 0 go/no-go, on the card at 140 W, against GPT-OSS-20B ([docs/benchmarks.md](docs/benchmarks.md)). Gemma stays only if it loads with flash attention at 32K or more, gives correct output on fixed prompts, generates at least 25 tok/s and 70% of GPT-OSS's speed, reads prompts at 200 tok/s or more, and beats GPT-OSS on our tasks. Any miss: GPT-OSS-20B.
+
+- Ubuntu Server 24.04, in-kernel amdgpu + Mesa RADV Vulkan. ROCm dropped MI25: no PyTorch, fine-tuning or vLLM.
+- llama.cpp with `GGML_VULKAN=ON`, one `llama-server` per device, bound to localhost. llama-swap optional.
+- No chat SLM on the CPU: too slow, and it takes cores and RAM the GPUs and services need.
+- Front doors over Tailscale: LiteLLM `:4000` (API keys), `lyrad` `:8090` (MCP), Open WebUI `:3000`. No router ports opened.
+- Friends: Funnel link or node sharing to Open WebUI, or a LiteLLM key. Per-person, rate-limited, revocable. Check TAMU rules on a public endpoint.
+- Risk: 32K on GPU 0 needs Vulkan flash attention for Gemma 4's 512-wide heads on Vega. No Gemma 4 or GPT-OSS numbers exist for MI25 yet.
+
+## Lyra software
+
+One project in this repo, not built yet. Design: [docs/lyra-software.md](docs/lyra-software.md).
+
+- `lyrad` (daemon): one Python service on lyra with one config, `lyra.toml`. MCP server, job queue with priorities, power, fan and quiet-hours control, config generator, `lyrad bench` / `lyrad eval`, status page.
+- `lyrac` (client): Claude Code plugin with the MCP connection and a delegation skill. Any device, including friends'.
+
+llama.cpp, LiteLLM, Open WebUI and Tailscale stay separate tools that `lyrad` configures.
 
 ## Known risks
 
@@ -55,7 +75,7 @@ Location: Vignesh's dorm, Mosher Hall, Texas A&M, built with his roommate Krish.
 
 ## Setup order
 
-BIOS with one card, Ubuntu, one-card thermal test, card 2 + duct, llama.cpp (Vulkan), models, services + power cap + fan script, Tailscale, test from laptop.
+BIOS with one card, Ubuntu, llama.cpp (Vulkan), one-card thermal test + GPU 0 go/no-go (Gemma 4 26B vs GPT-OSS-20B), card 2 + duct, models, `lyrad` + services + power cap, Tailscale, `lyrac` on devices, test from laptop.
 
 ## Purchases
 
@@ -81,9 +101,17 @@ GPU 1 of 2 bought 2026-11-18 ($81.18 paid). Rest of the build on hold. Krish is 
 
 - Duct CAD (two-channel, covers both card ends). Design from measured parts, not spec sheets.
 - Setup script.
+- Build `lyrad` and `lyrac`, bench and eval first.
+
+## Future work
+
+- Delegation from Claude on phone or claude.ai: those run on Anthropic's servers and can't reach the tailnet, so the lyra MCP server would need a Funnel URL with proper sign-in (OAuth). Not in v1.
 
 ## Repo
 
 - `README.md`: public overview.
-- Specs are named `lyra-spec-vN.pdf`.
+- `docs/architecture.md`: system design (GPU roles, services, ports, request flows, security).
+- `docs/lyra-software.md`: `lyrad` and `lyrac` design. Packages not built yet; code goes in `lyrad/` and `lyrac/`.
+- `docs/benchmarks.md`: GPU 0 go/no-go procedure and results.
+- Specs are named `lyra-spec-vN.pdf`. Spec v2's software page predates the 2026-11-20 decisions (router plan); the docs above win until a v3.
 - Schematic: `docs/images/lyra-build-schematic.svg` is the source (to scale, seen through the glass side, front on the right). Its PNG is used in the README and on spec page 2.
