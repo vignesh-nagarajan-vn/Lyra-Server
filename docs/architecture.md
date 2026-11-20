@@ -43,10 +43,12 @@ The 32K figure assumes llama.cpp's Vulkan flash attention handles Gemma 4's 512-
 | `llama-server` GPU 0 | 8080 | localhost | Main worker |
 | `llama-server` GPU 1 | 8081 | localhost | Bulk worker |
 | `llama-server` CPU | 8082 | localhost | Embeddings |
-| LiteLLM | 4000 | tailnet | OpenAI-compatible API for every client; per-person keys, budgets, rate limits, logs |
-| `lyrad` | 8090 | tailnet | MCP server for Claude Code, job queue, status page |
-| Open WebUI | 3000 | tailnet, plus Funnel for friends | Chat |
+| LiteLLM | 4000 | localhost, published to tailnet | OpenAI-compatible API for every client; per-person keys, budgets, rate limits, logs |
+| `lyrad` | 8090 | localhost, published to tailnet | MCP server for Claude Code, job queue, status page |
+| Open WebUI | 3000 | localhost, published to tailnet, plus Funnel for friends | Chat |
 | LiteLLM's Postgres | 5432 | localhost | Keys and usage |
+
+Every service binds to localhost. `tailscale serve` publishes the three front doors on the tailnet, so nothing listens on the dorm network. LiteLLM, Postgres and Open WebUI run in Docker Compose on the host network.
 
 The model servers are never reached directly. Every client goes through LiteLLM, `lyrad` or Open WebUI, so keys, limits and priorities apply in one place. `lyrad` writes the config for all of these from one file, `lyra.toml`.
 
@@ -78,13 +80,13 @@ flowchart LR
 
 ## Request flows
 
-**Claude Code delegation.** The `lyrac` plugin points Claude Code at `lyrad` over Tailscale. Claude picks a tool: `ask` for a quick answer, `submit` for a long job, `map` to run one prompt over many items in parallel on GPU 1, `repo` to give Lyra a git ref instead of pasting files. `lyrad` clones what it needs, queues the work, calls the model through LiteLLM with a JSON schema, and returns structured output. Claude checks the result before using it.
+**Claude Code delegation.** The `lyrac` plugin points Claude Code at `lyrad` over Tailscale. Claude picks a tool: `ask` for a quick answer, `submit` for a long job, `map` to run one prompt over many items in parallel on GPU 1, `repo` to give Lyra a git ref instead of pasting files, `run` or `submit` with `execute` to run code in a sandbox. `lyrad` clones what it needs, queues the work, calls the model through LiteLLM with the caller's key and a JSON schema, and returns structured output. Claude checks the result before using it.
 
 **API clients.** Anything that speaks the OpenAI API uses `http://lyra:4000/v1` with its own key. Model names in LiteLLM map to GPU 0 or GPU 1.
 
 **Friends.** Open WebUI for chat, through a Tailscale Funnel link or Tailscale node sharing. API access through a LiteLLM key. Each person gets their own login or key, rate-limited and revocable.
 
-**Background workflows.** Jobs submitted to `lyrad` on a schedule. They run at the lowest priority.
+**Background workflows.** A repo watcher reviews new commits and PRs on chosen GitHub repos, and a notes digest summarizes and indexes a notes folder. Both run inside `lyrad` at the lowest priority. Reviews stay on Lyra and are read through the `reviews` tool.
 
 **Priority.** `lyrad` schedules Vignesh's jobs first, then friends, then background workflows. LiteLLM enforces per-key limits underneath.
 
@@ -93,12 +95,15 @@ flowchart LR
 - No router ports are opened. Tailscale is the private network; Funnel is the only public entry point, and it only exposes Open WebUI behind per-person logins.
 - `lyrad` and LiteLLM require a bearer token or API key on every request, even on the tailnet.
 - Secrets live in an env file on Lyra, never in this repo (it is public). The repo carries `.env.example` files only.
-- Delegated jobs run as an unprivileged user. Cloned repos go in a scratch directory that is cleared on a schedule.
+- `lyrad` runs as the unprivileged `lyra` user. Cloned repos go in a scratch directory that is cleared on a schedule.
+- Code from `run` and `execute` jobs runs in a throwaway container with no network, no capabilities, a read-only root and resource limits. Only the owner class can run code. Membership in the `docker` group is root-equivalent, so `lyra` uses rootless Docker.
+- The GitHub token is read-only, scoped to chosen repos, and only used for the owner's requests and the repo watcher.
+- The status page shows hardware and queue numbers only, no job contents.
 - TAMU network rules on hosting a public endpoint from the dorm still need checking before Funnel goes live.
 
 ## Power, heat and noise
 
-Both cards are capped at 140 W at boot (`power1_cap`). `lyrad` ramps the duct fans from GPU temperature and applies quiet hours: a lower cap and fan ceiling at night, since Lyra lives in a shared dorm room. Targets: junction under 95 C, memory under 85 C.
+Both cards are capped at 140 W at boot (`power1_cap`; a udev rule lets the `lyra` user write it). `lyrad` ramps the duct fans from GPU temperature and applies quiet hours: a lower cap and fan ceiling at night, since Lyra lives in a shared dorm room. Targets: junction under 95 C, memory under 85 C.
 
 ## Future work
 

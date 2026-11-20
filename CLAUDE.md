@@ -58,10 +58,18 @@ GPU 0 go/no-go, on the card at 140 W, against GPT-OSS-20B ([docs/benchmarks.md](
 
 ## Lyra software
 
-One project in this repo, not built yet. Design: [docs/lyra-software.md](docs/lyra-software.md).
+One project in this repo. Design: [docs/lyra-software.md](docs/lyra-software.md).
 
 - `lyrad` (daemon): one Python service on lyra with one config, `lyra.toml`. MCP server, job queue with priorities, power, fan and quiet-hours control, config generator, `lyrad bench` / `lyrad eval`, status page.
 - `lyrac` (client): Claude Code plugin with the MCP connection and a delegation skill. Any device, including friends'.
+
+Decided 2026-11-20:
+
+- `run` tool and `submit` with `execute`: code runs in a no-network Docker sandbox (rootless) with CPU ML libs. Owner only. No GPU ML: ROCm dropped the MI25.
+- Workflows: repo watcher (reviews stay on Lyra, read via `reviews`; read-only GitHub token, owner only) and notes digest (folder path; source not picked yet).
+- Eval: `lyrad eval` writes a blind A/B pack that Claude Code scores in a session. No API key.
+- Auth: LiteLLM virtual keys with `lyra_class` metadata (owner, friends, background). `lyrad` calls models with the caller's key.
+- Testing: mock provider only until Lyra exists. No model, llama.cpp or Docker image downloads on the laptop.
 
 llama.cpp, LiteLLM, Open WebUI and Tailscale stay separate tools that `lyrad` configures.
 

@@ -18,6 +18,29 @@ Gemma 4 26B-A4B QAT stays on GPU 0 only if every check passes. Any miss means GP
 
 Also record VRAM used at full context, GPU junction and memory temperature after 30 minutes of load, and power draw at the wall.
 
+### How to run it
+
+For each model, start GPU 0's `llama-server` with that model (`model` or `fallback` in `lyra.toml`, then `lyrad gen` and restart the unit), then:
+
+```
+lyrad bench gpu0 --label gemma-26b
+lyrad eval run --model lyra-main --label gemma-26b
+```
+
+Repeat with `--label gpt-oss-20b`. Then build a blind pack from the two eval runs and have Claude Code score it:
+
+```
+lyrad eval pack <gemma run dir> <gpt-oss run dir>
+```
+
+Open a Claude Code session in the pack folder and ask it to follow `JUDGE.md`. It writes `scores.json` without knowing which model is A or B. Then:
+
+```
+lyrad eval report <pack dir>
+```
+
+Check 2 uses the automatic checks from both eval runs; check 5 uses the report's overall score.
+
 ### Results
 
 | Model | Context | FA | pp512 (tok/s) | tg128 (tok/s) | 32K prompt (s) | VRAM (GiB) | Eval score | Pass |
