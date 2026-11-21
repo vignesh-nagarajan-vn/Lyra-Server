@@ -1,12 +1,16 @@
 # Purchases
 
-Every part bought for Lyra. Prices are what was paid, tax included. Spec budget (v3, pre-tax) is $287.55.
+Every part bought for Lyra. Prices are what was paid, tax included. Spec budget (v3, pre-tax) is $278.36.
 
 | Date | Part | Seller | Item | Shipping | Tax | Paid | Notes |
 |---|---|---|---|---|---|---|---|
 | 2026-11-18 | AMD Radeon Instinct MI25 16 GB (MI25 #1 of 2) | eBay: animuscompute | $74.99 | Free | $6.19 | $81.18 | USPS Ground Advantage, arrives Nov 21-28. $50 back via Capital One Shopping promo (confirmed). |
+| 2026-11-20 | Corsair TX750M 750 W Gold PSU, used, all cables | eBay: anthonykvothe | $35.00 | Free | $2.89 | $37.89 | Offer accepted. USPS Ground Advantage, arrives Nov 24-Dec 1. Returns through 2026-12-31. |
+| 2026-11-20 | Cooler Master Q300L V3 case | Amazon (sold by Newegg Business) | $40.99 | Free | $3.38 | $44.37 | Arrives Nov 30. |
+| 2026-11-20 | ARCTIC P12 Pro PST 5-pack, black | Amazon (sold by ARCTIC Inc) | $18.09 | Free | $1.49 | $19.58 | Arrives Nov 25. Tax split from a mixed order at 8.25%. |
+| 2026-11-20 | Amazon Basics 6 ft C13 power cord | Amazon | $5.55 | Free | $0.46 | $6.01 | Same order as the fans. |
 
-**Total paid:** $81.18
+**Total paid:** $189.03
 
 ## Credits
 
