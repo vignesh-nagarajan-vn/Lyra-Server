@@ -29,10 +29,10 @@ Full spec: [docs/lyra-spec-v3.pdf](docs/lyra-spec-v3.pdf), built from [docs/lyra
 | Board/CPU/RAM | From Krish: his old, functional board, CPU and 16 GB DDR4 (models TBD) | $0.00 |
 | PSU | Corsair TX750M 750 W Gold, used, all cables, 4x 6+2-pin. Bought 2026-11-20 for $35 ($37.89 with tax); check all cables on arrival | $35.00 |
 | Case | Cooler Master Q300L V3 (Amazon B0GWK8BPG3, bought 2026-11-20, $44.37 with tax), 34.5 L (386 x 230 x 389 mm), 366 mm GPU, bottom PSU up to 200 mm, 140 mm rear fan included | $40.99 |
-| SSD | Micron 1100 256 GB, used, SMART pass, no returns, accepts offers (Z400s sold). Backup: Lite-On LCS-256M6S, $27.99 shipped, 30-day returns. New 256 GB is $40+. $0 if Micro Center's new-customer free SSD coupon is running (unconfirmed, Houston store) | $25.75 |
+| SSD | Micron 1100 256 GB, used, SMART pass, no returns. Bought 2026-11-21 by $15 offer + $5.75 shipping ($22.46 with tax); run a SMART check on arrival | $20.75 |
 | Fans | ARCTIC P12 Pro PST 5-pack, black, new, Amazon (B0DJDDCG4M, bought 2026-11-20, $19.58 with tax). 2 in series on the duct, 2 top exhaust, 1 spare. Plus the case's 140 mm rear exhaust | $18.09 |
 | Other | Amazon Basics 6 ft C13 cord (B072BYGKZZ) $5.55 (bought 2026-11-20), 3D-printed split GPU duct ~$3 | ~$8.55 |
-| **Total** | | **$278.36** |
+| **Total** | | **$273.36** |
 
 Name: MI25 is Vega 10, Vega is the brightest star in Lyra. Hostname `lyra`.
 
@@ -92,7 +92,7 @@ Log every buy in [docs/purchases.md](docs/purchases.md): date, seller, item/ship
 
 ## Status (2026-11-20)
 
-MI25 #1 of 2 bought 2026-11-18 ($81.18 paid, $50 promo confirmed), arriving Nov 21-28. PSU bought 2026-11-20 ($37.89 paid), arriving Nov 24-Dec 1. Case, fans and cord bought 2026-11-20 on Amazon, arriving Nov 25-30. $15 offer out on the Micron 1100 SSD. Still to buy: MI25 #2, SSD, duct print. "MI25 #1/#2" names the physical cards; "GPU 0/1" names roles. Krish is providing his old, functional motherboard, CPU and 16 GB DDR4; models expected Monday 2026-11-23. Check them against these (also in the spec); buy a B360M DS3H + i3-8100 bundle only if his board fails:
+MI25 #1 of 2 bought 2026-11-18 ($81.18 paid, $50 promo confirmed), arriving Nov 21-28. PSU bought 2026-11-20 ($37.89 paid), arriving Nov 24-Dec 1. Case, fans and cord bought 2026-11-20 on Amazon, arriving Nov 25-30. Micron 1100 SSD bought 2026-11-21 ($22.46 paid), arriving Nov 25-Dec 2. Still to buy: MI25 #2, duct print. "MI25 #1/#2" names the physical cards; "GPU 0/1" names roles. Krish is providing his old, functional motherboard, CPU and 16 GB DDR4; models expected Monday 2026-11-23. Check them against these (also in the spec); buy a B360M DS3H + i3-8100 bundle only if his board fails:
 
 - mATX. The Q300L V3 does not take ATX.
 - Two full-length x16 slots with one slot between them (positions 1 and 3), so two dual-slot cards fit.
