@@ -10,6 +10,8 @@ Lyra runs two local models behind the `lyra` MCP server:
 - **main** (GPU 0): stronger, one request at a time, 32K tokens of context.
 - **bulk** (GPU 1): smaller and faster, 4 requests in parallel, 16K tokens each.
 
+With one card (sGPU mode, `health` shows `gpu_mode: sgpu`), bulk work runs on the main model instead: same tools, one request at a time, so keep `map` jobs smaller.
+
 Lyra's models are weaker than you. Delegate work that is large, parallel or mechanical, then check what comes back before you rely on it.
 
 ## What to send and what to keep

@@ -101,6 +101,8 @@ Each run is a fresh Docker container: no network, all capabilities dropped, read
 
 `lyrad gen` reads `lyra.toml` and writes a systemd unit for each `llama-server` and for `lyrad`, LiteLLM's model list (`lyra-main`, `lyra-bulk`, `lyra-embed`), and Open WebUI's environment. One place to change a model, port or limit.
 
+**GPU modes.** `[gpus] mode` is `auto` (default), `dgpu` or `sgpu`. Auto picks sGPU when exactly one amdgpu card is present and dGPU otherwise; `lyrad --gpus sgpu|dgpu` overrides it. In sGPU there is no `llama-gpu1` unit: the bulk lane shares GPU 0's lane, model and slot, and LiteLLM routes `lyra-bulk` to GPU 0, so clients and keys stay the same. `health` and `/status` show the mode. After adding or removing a card, run `setup-lyra.sh gen services`.
+
 ### Bench and eval
 
 - `lyrad bench`: runs `llama-bench` (pp512, tg128) and a long-prompt test against the running server, and records speeds, VRAM, temperatures and power as JSON plus a row for [benchmarks.md](benchmarks.md).

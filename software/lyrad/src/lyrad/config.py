@@ -7,7 +7,7 @@ import tomllib
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, field_validator, model_validator
 
 QUIET_RE = re.compile(r"^([01]\d|2[0-3]):([0-5]\d)-([01]\d|2[0-3]):([0-5]\d)$")
 
@@ -188,6 +188,16 @@ class WorkflowsCfg(Strict):
     notes_digest: NotesDigestCfg = Field(default_factory=NotesDigestCfg)
 
 
+GpuMode = Literal["dgpu", "sgpu"]
+
+
+class GpusCfg(Strict):
+    # dgpu: main model on GPU 0, bulk model on GPU 1 (the normal build).
+    # sgpu: one card; GPU 0's model also serves the bulk lane and the lyra-bulk alias.
+    # auto: sgpu when exactly one amdgpu card is present, dgpu otherwise.
+    mode: Literal["auto", "dgpu", "sgpu"] = "auto"
+
+
 def _gpu0() -> ModelServer:
     return ModelServer(
         model="gemma-4-26B-A4B-it-qat-q4_0.gguf",
@@ -238,18 +248,45 @@ class LyraConfig(Strict):
     sandbox: SandboxCfg = Field(default_factory=SandboxCfg)
     jobs: JobsCfg = Field(default_factory=JobsCfg)
     workflows: WorkflowsCfg = Field(default_factory=WorkflowsCfg)
+    gpus: GpusCfg = Field(default_factory=GpusCfg)
+    _detected: GpuMode | None = PrivateAttr(default=None)
+
+    @property
+    def mode(self) -> GpuMode:
+        """The GPU mode in effect: the configured one, else the detected one, else dgpu."""
+        if self.gpus.mode != "auto":
+            return self.gpus.mode
+        return self._detected or "dgpu"
+
+    @property
+    def single(self) -> bool:
+        return self.mode == "sgpu"
+
+    def set_card_count(self, cards: int) -> GpuMode:
+        """Record how many amdgpu cards are present; only matters when [gpus] mode is auto."""
+        self._detected = "sgpu" if cards == 1 else "dgpu"
+        return self.mode
 
     @property
     def model_servers(self) -> dict[str, ModelServer]:
+        """The llama-server processes that run in the current mode."""
+        if self.single:
+            return {"gpu0": self.gpu0, "embeddings": self.embeddings}
         return {"gpu0": self.gpu0, "gpu1": self.gpu1, "embeddings": self.embeddings}
+
+    @property
+    def lane_servers(self) -> dict[str, ModelServer]:
+        """Which server each lyrad lane uses. In sgpu the bulk lane shares GPU 0."""
+        return {"main": self.gpu0, "bulk": self.gpu0 if self.single else self.gpu1,
+                "embed": self.embeddings}
 
     @model_validator(mode="after")
     def _unique(self) -> LyraConfig:
-        ports = [s.port for s in self.model_servers.values()]
-        ports += [self.server.port, self.litellm.port]
+        servers = [self.gpu0, self.gpu1, self.embeddings]
+        ports = [s.port for s in servers] + [self.server.port, self.litellm.port]
         if len(set(ports)) != len(ports):
             raise ValueError(f"ports must be unique, got {ports}")
-        aliases = [s.alias for s in self.model_servers.values()]
+        aliases = [s.alias for s in servers]
         if len(set(aliases)) != len(aliases):
             raise ValueError("model aliases must be unique")
         if not self.embeddings.embedding:
@@ -257,12 +294,23 @@ class LyraConfig(Strict):
         return self
 
 
-def load_config(path: str | Path) -> LyraConfig:
-    """Load lyra.toml, filling missing tables from the defaults above."""
+def load_config(path: str | Path, sysfs: str | Path | None = None,
+                mode: str | None = None) -> LyraConfig:
+    """Load lyra.toml, filling missing tables from the defaults above.
+
+    `mode` overrides [gpus] mode. With `sysfs`, an auto mode is resolved from the amdgpu
+    cards found there; without it, auto means dgpu."""
     with open(path, "rb") as f:
         raw = tomllib.load(f)
     defaults = LyraConfig().model_dump()
     for key in ("gpu0", "gpu1", "embeddings"):
         if key in raw:
             raw[key] = {**defaults[key], **raw[key]}
-    return LyraConfig.model_validate(raw)
+    if mode:
+        raw["gpus"] = {**raw.get("gpus", {}), "mode": mode}
+    cfg = LyraConfig.model_validate(raw)
+    if sysfs is not None and cfg.gpus.mode == "auto":
+        from .hw import find_gpus
+
+        cfg.set_card_count(len(find_gpus(sysfs, cfg.power.cards)))
+    return cfg

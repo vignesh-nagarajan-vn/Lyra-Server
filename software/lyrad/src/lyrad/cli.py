@@ -14,8 +14,14 @@ from .config import load_config
 DEFAULT_CONFIG = "/etc/lyra/lyra.toml"
 
 
+def _cfg(args: argparse.Namespace):
+    """lyra.toml with the GPU mode resolved: --gpus, else [gpus] mode, else the cards in sysfs."""
+    return load_config(args.config, sysfs=args.sysfs, mode=args.gpus)
+
+
 def cmd_check(args: argparse.Namespace) -> int:
-    cfg = load_config(args.config)
+    cfg = _cfg(args)
+    print(f"gpu mode: {cfg.mode}" + (" (bulk lane shares GPU 0)" if cfg.single else ""))
     for name, s in cfg.model_servers.items():
         print(f"{name}: {s.alias} on :{s.port}, {s.model_file}, "
               f"{s.slots} slot(s) x {s.ctx_per_slot} tokens")
@@ -28,7 +34,7 @@ def cmd_check(args: argparse.Namespace) -> int:
 def cmd_gen(args: argparse.Namespace) -> int:
     from .generate import write_all
 
-    for p in write_all(load_config(args.config), args.out):
+    for p in write_all(_cfg(args), args.out):
         print(p)
     return 0
 
@@ -41,8 +47,8 @@ def cmd_serve(args: argparse.Namespace) -> int:
     from .server import build_app, build_lyra, make_auth
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
-    cfg = load_config(args.config)
-    app = build_app(build_lyra(cfg), make_auth(cfg), cfg)
+    cfg = _cfg(args)
+    app = build_app(build_lyra(cfg, args.sysfs), make_auth(cfg), cfg)
     uvicorn.run(app, host=cfg.server.host, port=cfg.server.port, log_level="info")
     return 0
 
@@ -56,10 +62,10 @@ def _data_dir(args: argparse.Namespace, sub: str) -> Path:
 def cmd_bench(args: argparse.Namespace) -> int:
     from .bench import markdown_row, run_bench
 
-    cfg = load_config(args.config)
+    cfg = _cfg(args)
     r = run_bench(cfg, args.server, args.label, _data_dir(args, "bench"),
                   model_file=args.model_file, use_llama_bench=args.llama_bench,
-                  long_tokens=args.long_tokens)
+                  long_tokens=args.long_tokens, sysfs=args.sysfs)
     print(json.dumps(r, indent=2))
     print("\nbenchmarks.md row:\n" + markdown_row(r))
     return 0
@@ -127,6 +133,9 @@ def cmd_key(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="lyrad", description="Lyra daemon and tools")
     p.add_argument("--config", default=DEFAULT_CONFIG, help="path to lyra.toml")
+    p.add_argument("--gpus", choices=["auto", "dgpu", "sgpu"],
+                   help="GPU mode, overrides [gpus] mode (dgpu: two cards, sgpu: one)")
+    p.add_argument("--sysfs", default="/sys", help="where to count amdgpu cards for auto mode")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     sub.add_parser("check", help="validate lyra.toml").set_defaults(func=cmd_check)
@@ -137,7 +146,7 @@ def build_parser() -> argparse.ArgumentParser:
     g.set_defaults(func=cmd_gen)
 
     b = sub.add_parser("bench", help="measure one model server")
-    b.add_argument("server", choices=["gpu0", "gpu1", "embeddings"])
+    b.add_argument("server", choices=["gpu0", "gpu1", "embeddings"], help="gpu1: dgpu only")
     b.add_argument("--label", required=True)
     b.add_argument("--model-file", help="record a different model file than lyra.toml's")
     b.add_argument("--llama-bench", action="store_true",
@@ -149,7 +158,8 @@ def build_parser() -> argparse.ArgumentParser:
     e = sub.add_parser("eval", help="run, pack and report the eval task set")
     esub = e.add_subparsers(dest="eval_cmd", required=True)
     er = esub.add_parser("run", help="run the task set on one model")
-    er.add_argument("--model", required=True, help="model name, e.g. lyra-main")
+    er.add_argument("--model", required=True,
+                    help="model name, e.g. lyra-main (lyra-bulk is GPU 0 in sgpu)")
     er.add_argument("--label", required=True, help="name for this run, e.g. gemma-26b")
     er.add_argument("--base-url", help="OpenAI-compatible base URL (default: LiteLLM)")
     er.add_argument("--section", action="append", help="only these sections (repeatable)")

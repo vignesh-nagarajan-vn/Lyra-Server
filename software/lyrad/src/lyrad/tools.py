@@ -64,10 +64,13 @@ class Lyra:
         self.sandbox = sandbox
         self.repos = repos
         self.power = power
-        self.lanes = {"main": Lane("main", cfg.gpu0.slots), "bulk": Lane("bulk", cfg.gpu1.slots),
-                      "embed": Lane("embed", cfg.embeddings.slots)}
-        self.models = {"main": cfg.gpu0.alias, "bulk": cfg.gpu1.alias,
-                       "embed": cfg.embeddings.alias}
+        main = Lane("main", cfg.gpu0.slots)
+        # sgpu: one card, so bulk work queues on GPU 0's lane and model.
+        bulk = main if cfg.single else Lane("bulk", cfg.gpu1.slots)
+        self.lanes = {"main": main, "bulk": bulk, "embed": Lane("embed", cfg.embeddings.slots)}
+        self.models = {k: s.alias for k, s in cfg.lane_servers.items()}
+        self.context_chars = {**CONTEXT_CHARS, "bulk": CONTEXT_CHARS["main"]} if cfg.single \
+            else dict(CONTEXT_CHARS)
         self.background = Caller("background", "background", background_key)
         self.scheduler = Scheduler(store, {"task": self._job_task, "map": self._job_map},
                                    cfg.jobs.max_running)
@@ -117,7 +120,7 @@ class Lyra:
         if not repo:
             return ""
         try:
-            files = self.repos.read(repo, caller.name, paths or ["*"], CONTEXT_CHARS[lane])
+            files = self.repos.read(repo, caller.name, paths or ["*"], self.context_chars[lane])
         except RepoError as e:
             raise ToolError(str(e)) from e
         if not files:
@@ -249,10 +252,17 @@ class Lyra:
         servers = {k: {"alias": s.alias, "model": s.model_file, "slots": s.slots,
                        "ctx_per_slot": s.ctx_per_slot}
                    for k, s in self.cfg.model_servers.items()}
+        # Lanes that share one card (sgpu: main and bulk) show once, as "main+bulk".
+        names: dict[int, list[str]] = {}
+        for k, lane in self.lanes.items():
+            names.setdefault(id(lane), []).append(k)
+        lanes = {"+".join(ks): {**self.lanes[ks[0]].snapshot(), "model": self.models[ks[0]]}
+                 for ks in names.values()}
         return {
             "uptime_s": round(time.time() - self.started),
+            "gpu_mode": self.cfg.mode,
             "models": servers,
-            "lanes": {k: v.snapshot() for k, v in self.lanes.items()},
+            "lanes": lanes,
             "queue": {"queued": self.store.count_jobs("queued"),
                       "running": self.store.count_jobs("running")},
             "power": self.power.state if self.power else None,
@@ -335,7 +345,7 @@ class Lyra:
             return r
 
         # The bulk lane caps concurrency; this only bounds how many tasks wait at once.
-        sem = asyncio.Semaphore(self.cfg.gpu1.slots * 4)
+        sem = asyncio.Semaphore(self.cfg.lane_servers["bulk"].slots * 4)
 
         async def bounded(i: int, item: Any) -> dict:
             async with sem:

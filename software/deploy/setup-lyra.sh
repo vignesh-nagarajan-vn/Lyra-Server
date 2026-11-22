@@ -2,6 +2,7 @@
 # Set up Lyra on Ubuntu Server 24.04. Run from a checkout of this repo:
 #   sudo software/deploy/setup-lyra.sh            # every step, in order
 #   sudo software/deploy/setup-lyra.sh llama gen  # only some steps
+#   sudo software/deploy/setup-lyra.sh gen services  # after adding or removing a GPU
 # Steps are safe to re-run. Nothing here opens router ports; Funnel stays off.
 set -euo pipefail
 
@@ -131,11 +132,25 @@ step_sandbox() {
 }
 
 step_gen() {
-  log "generate service configs"
+  log "generate service configs ($(gpu_mode_hint))"
+  # [gpus] mode = auto picks sgpu with one card, dgpu with two. Rerun gen + services after
+  # adding or removing a card.
   lyrad --config "$ETC/lyra.toml" gen --out "$ETC/generated"
+  echo "gpu mode: $(cat "$ETC/generated/gpu-mode")"
   cp "$ETC"/generated/*.service /etc/systemd/system/
   cp "$SW/deploy/compose.yaml" "$ETC/compose.yaml"
   systemctl daemon-reload
+}
+
+# llama-server units for the current GPU mode, written by `lyrad gen`.
+llama_units() {
+  tr '\n' ' ' < "$ETC/generated/llama-units"
+}
+
+gpu_mode_hint() {
+  local n
+  n=$(grep -lx amdgpu /sys/class/hwmon/*/name 2>/dev/null | wc -l)
+  echo "$n amdgpu card(s) found"
 }
 
 missing_models() {
@@ -143,7 +158,7 @@ missing_models() {
 import sys
 from pathlib import Path
 from lyrad.config import load_config
-cfg = load_config(sys.argv[1])
+cfg = load_config(sys.argv[1], sysfs="/sys")
 for s in cfg.model_servers.values():
     p = Path(cfg.paths.models_dir) / s.model_file
     if not p.exists():
@@ -159,9 +174,16 @@ step_services() {
   if [[ -n "$missing" ]]; then
     echo "model files missing, llama-server units not started:"
     echo "$missing"
-    echo "copy them into /srv/lyra/models, then: sudo systemctl enable --now llama-gpu0 llama-gpu1 llama-embed"
+    echo "copy them into /srv/lyra/models, then: sudo systemctl enable --now $(llama_units)"
   else
-    systemctl enable --now llama-gpu0 llama-gpu1 llama-embed
+    # shellcheck disable=SC2046
+    systemctl enable --now $(llama_units)
+  fi
+  # sgpu: no bulk server. Stop a llama-gpu1 left over from a two-card setup.
+  if ! grep -qx llama-gpu1 "$ETC/generated/llama-units"; then
+    systemctl disable --now llama-gpu1 2>/dev/null || true
+    rm -f /etc/systemd/system/llama-gpu1.service
+    systemctl daemon-reload
   fi
   systemctl enable --now lyrad
 }
@@ -179,7 +201,8 @@ step_tailscale() {
 
 step_check() {
   log "check"
-  systemctl --no-pager --lines=0 status lyrad llama-gpu0 llama-gpu1 llama-embed || true
+  # shellcheck disable=SC2046
+  systemctl --no-pager --lines=0 status lyrad $(llama_units) || true
   curl -fsS http://127.0.0.1:8090/healthz && echo
   cat <<'NEXT'
 

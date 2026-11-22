@@ -2,6 +2,7 @@ import json
 import subprocess
 
 import httpx
+import pytest
 
 from lyrad.bench import (
     NEEDLE,
@@ -72,3 +73,9 @@ def test_run_bench_llama_bench(example_cfg, tmp_path):
     r = run_bench(example_cfg, "gpu1", "e4b", tmp_path, use_llama_bench=True,
                   runner=fake_run, sysfs=str(tmp_path / "none"))
     assert r["pp512"] == 431.3 and "long_prompt" not in r
+
+
+def test_bench_gpu1_refused_in_sgpu(example_cfg, sysfs, tmp_path):
+    example_cfg.gpus.mode = "sgpu"
+    with pytest.raises(ValueError, match="sgpu"):
+        run_bench(example_cfg, "gpu1", "bulk", tmp_path, sysfs=str(sysfs))

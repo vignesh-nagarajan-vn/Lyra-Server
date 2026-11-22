@@ -103,6 +103,8 @@ def run_bench(cfg: LyraConfig, which: str, label: str, out_dir: str | Path, *,
     """Bench one model server. By default everything goes through the running llama-server.
     With use_llama_bench, llama-bench loads its own copy, so that card's server must be stopped
     and the long-prompt test is skipped."""
+    if which not in cfg.model_servers:
+        raise ValueError(f"{which} does not run in {cfg.mode} mode")
     s = cfg.model_servers[which]
     base = f"http://127.0.0.1:{s.port}"
     result: dict = {"label": label, "server": which, "model": model_file or s.model_file,

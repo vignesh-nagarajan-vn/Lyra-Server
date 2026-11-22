@@ -104,3 +104,12 @@ async def test_mcp_roundtrip(app_env):
                 assert provider.calls[-1]["key"] is None  # static tokens carry no key
                 r = await s.call_tool("run", {"code": "print(1)"})
                 assert r.is_error and "not available" in r.content[0].text
+
+
+def test_status_page_sgpu(tmp_path, example_cfg):
+    from test_tools import make_lyra
+
+    example_cfg.gpus.mode = "sgpu"
+    lyra, _ = make_lyra(tmp_path, example_cfg)
+    page = render_status(lyra.health())
+    assert "sgpu" in page and "main+bulk" in page and "lyra-bulk" not in page

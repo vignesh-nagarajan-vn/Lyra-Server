@@ -151,3 +151,27 @@ async def test_health(tmp_path, example_cfg, sysfs):
     assert h["lanes"]["bulk"]["capacity"] == 4
     assert h["power"]["gpus"][0]["pci"] == "0000:03:00.0"
     assert h["models"]["gpu1"]["ctx_per_slot"] == 16384
+
+
+async def test_sgpu_bulk_shares_gpu0(tmp_path, example_cfg, sysfs):
+    example_cfg.gpus.mode = "sgpu"
+    lyra, provider = make_lyra(tmp_path, example_cfg, sysfs)
+    assert lyra.lanes["bulk"] is lyra.lanes["main"] and lyra.models["bulk"] == "lyra-main"
+    r = await lyra.ask(FRIEND, "count", schema=SCHEMA, fast=True)
+    assert r["model"] == "lyra-main" and provider.calls[-1]["model"] == "lyra-main"
+    runner = await run_scheduler(lyra)
+    j = lyra.map(OWNER, "Classify: {item}", ["a", "b", "c"], SCHEMA)["job_id"]
+    job = await lyra.scheduler.wait(j)
+    assert job["result"]["errors"] == 0 and job["result"]["model"] == "lyra-main"
+    await lyra.scheduler.stop()
+    runner.cancel()
+    h = lyra.health()
+    assert h["gpu_mode"] == "sgpu" and set(h["lanes"]) == {"main+bulk", "embed"}
+    assert h["lanes"]["main+bulk"]["capacity"] == 1 and "gpu1" not in h["models"]
+
+
+async def test_health_dgpu_lanes(tmp_path, example_cfg):
+    lyra, _ = make_lyra(tmp_path, example_cfg)
+    h = lyra.health()
+    assert h["gpu_mode"] == "dgpu" and set(h["lanes"]) == {"main", "bulk", "embed"}
+    assert h["lanes"]["bulk"]["model"] == "lyra-bulk"

@@ -19,6 +19,12 @@ data_dir = "/var/lib/lyra"
 scratch_dir = "/var/lib/lyra/scratch"
 datasets_dir = "/srv/lyra/datasets"
 
+[gpus]
+# dgpu: main model on GPU 0, bulk model on GPU 1 (the normal build).
+# sgpu: one card; GPU 0's model also serves the bulk lane and the lyra-bulk alias.
+# auto: sgpu when exactly one amdgpu card is present, dgpu otherwise.
+mode = "auto"
+
 # ctx is the server total. llama-server splits it evenly across slots.
 [gpu0]
 model = "gemma-4-26B-A4B-it-qat-q4_0.gguf"

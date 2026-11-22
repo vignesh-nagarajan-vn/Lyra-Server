@@ -198,7 +198,8 @@ def _fmt(v: Any, unit: str = "") -> str:
 
 def render_status(h: dict) -> str:
     p = h.get("power") or {}
-    sub = (f"up {h['uptime_s'] // 3600}h {h['uptime_s'] % 3600 // 60}m · "
+    sub = (f"{h.get('gpu_mode', 'dgpu')} · up {h['uptime_s'] // 3600}h "
+           f"{h['uptime_s'] % 3600 // 60}m · "
            f"{'quiet hours' if p.get('quiet') else 'normal hours'} · "
            f"fans {p.get('fans', 'unknown')} {_fmt(p.get('fan_duty'), '%')}")
     rows = "".join(
@@ -212,9 +213,9 @@ def render_status(h: dict) -> str:
             f"<th>Memory</th><th>Power / cap</th><th>VRAM</th></tr>{rows}</table></section>"
             if rows else "<section><h2>GPUs</h2>No sensor data.</section>")
     lanes = "".join(
-        f"<tr><td>{html.escape(k)}</td><td>{html.escape(h['models'][s]['alias'])}</td>"
+        f"<tr><td>{html.escape(k)}</td><td>{html.escape(v['model'])}</td>"
         f"<td>{v['in_use']}/{v['capacity']}</td><td>{v['waiting']}</td></tr>"
-        for (k, v), s in zip(h["lanes"].items(), ("gpu0", "gpu1", "embeddings"), strict=True))
+        for k, v in h["lanes"].items())
     models = ("<section><h2>Models</h2><table><tr><th>Lane</th><th>Model</th><th>Busy</th>"
               f"<th>Waiting</th></tr>{lanes}</table></section>")
     q = h["queue"]
@@ -305,5 +306,6 @@ def build_lyra(cfg: LyraConfig, sysfs: str = "/sys") -> Lyra:
     if cfg.workflows.notes_digest.enabled:
         wf.append(NotesDigest(lyra, cfg.workflows.notes_digest))
     lyra.workflows = wf
-    log.info("lyrad ready: %s", json.dumps({k: s.alias for k, s in cfg.model_servers.items()}))
+    log.info("lyrad ready (%s): %s", cfg.mode,
+             json.dumps({k: s.alias for k, s in cfg.lane_servers.items()}))
     return lyra

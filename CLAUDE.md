@@ -50,7 +50,7 @@ Details: [docs/architecture.md](docs/architecture.md) and [docs/lyra-software.md
 | GPU 1, slot 4 | 8081 | Bulk worker, routing for friends and workflows | One Gemma 4 E4B Q8_0 (8.2 GB), 4 slots. Not two copies |
 | CPU | 8082 | Embeddings for `lyrad` search | Qwen3-Embedding-0.6B Q8_0 (~640 MB, 32K context) |
 
-One-card phase (build through mid-January 2027): only MI25 #1, in slot 1, running the big model (GPU 0's Gemma 4 26B or the GPT-OSS-20B fallback). No bulk worker; bulk jobs go to the same model. Card 2 and the E4B bulk worker come after about a month and a half of stable running, once Vignesh is back from winter break. `lyrad` needs a one-card mode first: `[gpu1]` is required today.
+One-card phase (build through mid-January 2027): only MI25 #1, in slot 1, running the big model (GPU 0's Gemma 4 26B or the GPT-OSS-20B fallback). No bulk worker; bulk jobs go to the same model. Card 2 and the E4B bulk worker come after about a month and a half of stable running, once Vignesh is back from winter break.
 
 GPU 0 go/no-go, on the card at 140 W, against GPT-OSS-20B ([docs/benchmarks.md](docs/benchmarks.md)). Gemma stays only if it loads with flash attention at 32K or more, gives correct output on fixed prompts, generates at least 25 tok/s and 70% of GPT-OSS's speed, reads prompts at 200 tok/s or more, and beats GPT-OSS on our tasks. Any miss: GPT-OSS-20B.
 
@@ -67,6 +67,7 @@ One project in this repo, built and tested against a mock model (not yet run on 
 
 - `lyrad` (daemon): one Python service on lyra with one config, `lyra.toml`. MCP server, job queue with priorities, power, fan and quiet-hours control, config generator, `lyrad bench` / `lyrad eval`, status page.
 - `lyrac` (client): Claude Code plugin with the MCP connection and a delegation skill. Any device, including friends'.
+- GPU modes (2026-11-22): `[gpus] mode` = `auto` (default), `dgpu` or `sgpu`; `lyrad --gpus` overrides. Auto is sGPU with exactly one amdgpu card, else dGPU (no cards counts as dGPU). sGPU: no `llama-gpu1` unit; the bulk lane shares GPU 0's lane and model; LiteLLM still serves `lyra-bulk`, routed to GPU 0; health and `/status` show the mode. `lyrad gen` writes `llama-units` and `gpu-mode`, which `setup-lyra.sh` uses to enable the right units. Adding card 2: `setup-lyra.sh gen services`.
 
 Decided 2026-11-20:
 
@@ -112,7 +113,7 @@ Still to buy now: ATX case (NZXT H5 Flow), CPU cooler, duct print. A second 8 GB
 ## Open work
 
 - Duct CAD (two-channel, covers both card ends, cards in slots 1 and 4). Design from measured parts, not spec sheets.
-- **Next session:** give all software a 1-GPU and a 2-GPU variant. Default is 2 GPUs (the normal build); use 1 GPU when the second card is not present, as now until mid-January. 1-GPU: GPU 0 runs the big model only and takes the bulk lane, friends and workflows (`lyra-bulk` points at it). Covers `config.py` and `lyra.example.toml` (`[gpu1]` optional), `generate.py` (units, `litellm.yaml`), `tools.py` lanes, `hw.py` power and fans, bench, eval, the status page and `setup-lyra.sh`. Detect the card count from sysfs; an explicit setting in `lyra.toml` wins. Tests for both variants.
+- sGPU on hardware: check auto-detection picks sGPU with one card, and that `lyra-bulk` answers through GPU 0. Mid-January: rerun `gen services` with card 2 and confirm dGPU.
 - First run on hardware: `software/deploy/setup-lyra.sh`, then bench, eval and fan control on the real cards. None of it has run on Linux or an MI25 yet.
 - Pin the llama.cpp ref and Docker image digests once a build passes the go/no-go.
 - Pick the notes digest source. Add real eval samples to `software/lyrad/src/lyrad/evals/tasks.py`.
