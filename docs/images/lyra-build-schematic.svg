@@ -163,7 +163,7 @@
 <g>
 <line x1="1142.0" y1="244.6" x2="788.1" y2="244.6" stroke="#777" stroke-width="1"/>
 <circle cx="788.1" cy="244.6" r="3" fill="#222" stroke="#fff" stroke-width="1"/>
-<text x="1150.0" y="251.6" text-anchor="start">8 GB DDR4 (from Krish)</text>
+<text x="1150.0" y="251.6" text-anchor="start">2× 8 GB DDR4 (Krish's + a 2nd stick)</text>
 <line x1="1142.0" y1="278.6" x2="859.8" y2="251.8" stroke="#777" stroke-width="1"/>
 <circle cx="859.8" cy="251.8" r="3" fill="#222" stroke="#fff" stroke-width="1"/>
 <text x="1150.0" y="285.6" text-anchor="start">MSI Z270 Gaming M5, ATX (from Krish)</text>

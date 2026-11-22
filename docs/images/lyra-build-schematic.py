@@ -2,8 +2,11 @@
 
 World coords in mm: d = rear->front (0..D), w = glass side->board side (0..W), h = up.
 Viewer looks from the glass side and the front, so visible box faces are w=min, h=max, d=max.
+Usage: lyra-build-schematic.py OUT.svg [--single]   (--single: one MI25, fans zip-tied to the card, no duct)
 """
 import sys
+
+SINGLE = "--single" in sys.argv[2:]
 
 S = 0.9                      # px per mm
 X0, Y0 = 520.0, 610.0        # screen point of (d=0, w=0, h=0)
@@ -76,11 +79,11 @@ def slot_h(k):                    # connector height for ATX slot position k (1 
 CARD_D0, CARD_D1 = 12, 279        # 267 mm card from the rear bracket
 CARD_W0 = TRAY - 111
 cards = []
-for k in (4, 1):                  # draw the lower card first
+for k in ((1,) if SINGLE else (4, 1)):   # draw the lower card first
     top = slot_h(k) + 2
     cards.append((k, top - 40, top))
-c2, c1 = cards[0], cards[1]
-DUCT0, DUCT1 = CARD_D1, CARD_D1 + 45
+c2, c1 = cards[0], cards[-1]
+DUCT0, DUCT1 = (CARD_D1, CARD_D1) if SINGLE else (CARD_D1, CARD_D1 + 45)
 gap_mid = (c2[2] + c1[1]) / 2
 span_mid = (c2[1] + c1[2]) / 2
 FW0, FW1 = TRAY - 120, TRAY
@@ -164,10 +167,11 @@ for k, h0, h1 in cards:
         dd = CARD_D1 - i * 16.7
         line(P(dd, CARD_W0, h0 + 3), P(dd, CARD_W0, h1 - 3), "#f07a6e", 0.9)
 
-# duct: tapers from the two card ends (w CARD_W0..TRAY, h c2.bottom..c1.top) to the 120 mm fan face
-poly([P(DUCT1, FW0, FH0), P(DUCT0, CARD_W0, c2[1]), P(DUCT0, CARD_W0, c1[2]), P(DUCT1, FW0, FH1)], "#f2b233")
-poly([P(DUCT1, FW0, FH1), P(DUCT0, CARD_W0, c1[2]), P(DUCT0, TRAY - 4, c1[2]), P(DUCT1, FW1, FH1)], "#f7c95c")
-line(P(DUCT1, FW0, span_mid), P(DUCT0, CARD_W0, gap_mid), "#8a5a00", 1.4, 'stroke-dasharray="6 4"')
+if not SINGLE:
+  # duct: tapers from the two card ends (w CARD_W0..TRAY, h c2.bottom..c1.top) to the 120 mm fan face
+  poly([P(DUCT1, FW0, FH0), P(DUCT0, CARD_W0, c2[1]), P(DUCT0, CARD_W0, c1[2]), P(DUCT1, FW0, FH1)], "#f2b233")
+  poly([P(DUCT1, FW0, FH1), P(DUCT0, CARD_W0, c1[2]), P(DUCT0, TRAY - 4, c1[2]), P(DUCT1, FW1, FH1)], "#f7c95c")
+  line(P(DUCT1, FW0, span_mid), P(DUCT0, CARD_W0, gap_mid), "#8a5a00", 1.4, 'stroke-dasharray="6 4"')
 
 # duct fans in series, then the case's front intake fan
 fan_d(F1[0], F1[1], FW0, FW1, FH0, FH1)
@@ -214,15 +218,17 @@ left = [
     ("CPU cooler + TF4 paste (to buy)", P(socket_d - 36, TRAY - 148, socket_h + 20)),
     ("Hot air out card brackets", P(-60, 150, (c1[1] + c1[2]) / 2)),
     ("MI25 #1 · slot 1 · 140 W", P(90, CARD_W0, (c1[1] + c1[2]) / 2)),
-    ("MI25 #2 · slot 4 · one-slot air gap", P(90, CARD_W0, (c2[1] + c2[2]) / 2)),
+] + ([("Slot 4 empty until card 2 (mid-January)", P(1, 114, slot_h(5) - 8))] if SINGLE else [
+    ("MI25 #2 · slot 4 · one-slot air gap", P(90, CARD_W0, (c2[1] + c2[2]) / 2))]) + [
     ("750 W PSU (bottom rear)", P(10, 35, 50)),
     ("Bottom fan mount (spare fan can go here)", P(260, 50, 0.5)),
 ]
 right = [
-    ("8 GB DDR4 (from Krish)", P(186, TRAY - 42, 420)),
+    ("2× 8 GB DDR4 (Krish's + a 2nd stick)", P(186, TRAY - 42, 420)),
     ("MSI Z270 Gaming M5, ATX (from Krish)", P(240, TRAY - 4, 420)),
-    ("Printed duct with divider", P(300, 150, (c1[2] + FH1) / 2)),
-    ("2× 120 mm fans in series (push)", P(F2[1], FW0 + 20, FH1 - 10)),
+] + ([] if SINGLE else [("Printed duct with divider", P(300, 150, (c1[2] + FH1) / 2))]) + [
+    ("2× 120 mm fans zip-tied to the card" if SINGLE else "2× 120 mm fans in series (push)",
+     P(F2[1], FW0 + 20, FH1 - 10)),
     ("Cool air in", P(D + 60, 165, fc_h)),
     ("Included 120 mm front intake", P(FRONT_FAN[1], FW0, FH0 + 15)),
     ("Mesh front panel", P(D, W - 5, 60)),
@@ -239,7 +245,7 @@ for group, x, anchor in ((left, LX, "end"), (right, RX, "start")):
     out.append("</g>")
 
 out.append(f'<text x="{WIDTH/2:.1f}" y="{HEIGHT-16}" text-anchor="middle" font-size="18" fill="#80868b">'
-           "NZXT H5 Flow (2024), seen through the glass side (front on the right) · parts to scale · "
+           + ("Single-GPU build · " if SINGLE else "") + "NZXT H5 Flow (2024), seen through the glass side (front on the right) · parts to scale · "
            "blue = cool intake, red = exhaust</text>")
 out.append("</svg>")
 open(sys.argv[1], "w", encoding="utf-8", newline="\n").write("\n".join(out) + "\n")

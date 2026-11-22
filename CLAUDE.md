@@ -21,19 +21,20 @@ A home AI server that any of Vignesh's devices (and friends) can reach to offloa
 
 ## Current spec: v4 (2026-11-21)
 
-Full spec: [docs/lyra-spec-v4.pdf](docs/lyra-spec-v4.pdf), built from [docs/lyra-spec-v4.html](docs/lyra-spec-v4.html) (print to PDF with headless Edge or Chrome). Prices checked 2026-11-17 to 2026-11-21: eBay live; Amazon and Newegg through PCPartPicker (Amazon blocks automated browsing and camelcamelcamel shows a bot check). Rule: buy from Amazon when it matches or beats eBay and Newegg, then Newegg; prefer new when it costs about the same as used. v4 swaps in Krish's ATX board, the NZXT H5 Flow and a CPU cooler. Old versions go in `docs/archive-specs/`.
+Full spec, two GPUs (dGPU): [docs/lyra-spec-v4.pdf](docs/lyra-spec-v4.pdf). Starting build, one GPU (sGPU): [docs/lyra-spec-v4-single.pdf](docs/lyra-spec-v4-single.pdf) ($262.25: one MI25, fans zip-tied to the card, no printed duct). Each is built from its `.html` (print to PDF with headless Edge or Chrome). Prices checked 2026-11-17 to 2026-11-21: eBay live; Amazon and Newegg through PCPartPicker (Amazon blocks automated browsing and camelcamelcamel shows a bot check). Rule: buy from Amazon when it matches or beats eBay and Newegg, then Newegg; prefer new when it costs about the same as used. v4 swaps in Krish's ATX board, the NZXT H5 Flow and a CPU cooler. Old versions go in `docs/archive-specs/`.
 
 | Part | Choice | Price |
 |---|---|---|
 | GPUs | 2x AMD Radeon Instinct MI25 16 GB HBM2 (used, passive) | $149.98 |
 | Board/CPU/RAM | From Krish: MSI Z270 Gaming M5 (ATX, LGA1151, Z270), Core i7-6700K (4C/8T, HD 530 for setup video), 8 GB DDR4 (one G.Skill stick; he may have a second) | $0.00 |
-| CPU cooler | Thermalright Assassin X 120 Refined SE (Amazon B09LHBFPJ6), not bought. Needed: the 6700K shipped without one. TF4 paste included, so no separate paste. 148 mm tall, case allows 170 mm | $17.89 |
+| CPU cooler | Thermalright Assassin X 120 Refined SE (Amazon B09LHBFPJ6), not bought. Cheaper options save only $1-3 with a 92 mm fan or ARGB. Needed: the 6700K shipped without one. TF4 paste included, so no separate paste. 148 mm tall, case allows 170 mm | $17.89 |
+| 2nd 8 GB DDR4 | Used G.Skill Ripjaws V 8 GB DDR4-2400, eBay, free returns, not bought. ~50% chance Krish has a spare (then $0). New sticks are $62+ | $29.99 |
 | PSU | Corsair TX750M 750 W Gold, used, all cables, 4x 6+2-pin. Bought 2026-11-20 for $35 ($37.89 with tax); check all cables on arrival | $35.00 |
 | Case | NZXT H5 Flow (2024), black, CC-H52FB-01. Amazon $59.99 (same at Newegg and Best Buy, checked 2026-11-21), not bought. ATX, 45 L (430 x 225 x 465 mm), 410 mm GPU, mesh front, bottom PSU, 120 mm front and rear fans included, top 2x 120/140. Replaces the Q300L V3 (mATX only; order cancelled 2026-11-21, not charged) | $59.99 |
 | SSD | Micron 1100 256 GB, used, SMART pass, no returns. Bought 2026-11-21 by $15 offer + $5.75 shipping ($22.46 with tax); run a SMART check on arrival | $20.75 |
 | Fans | ARCTIC P12 Pro PST 5-pack, black, new, Amazon (B0DJDDCG4M, bought 2026-11-20, $19.58 with tax). 2 in series on the duct, 2 top exhaust, 1 spare. Plus the case's 120 mm front and rear fans | $18.09 |
 | Other | Amazon Basics 6 ft C13 cord (B072BYGKZZ) $5.55 (bought 2026-11-20), 3D-printed split GPU duct ~$3 | ~$8.55 |
-| **Total** | | **$310.25** |
+| **Total** | | **$340.24** |
 
 Name: MI25 is Vega 10, Vega is the brightest star in Lyra. Hostname `lyra`.
 
@@ -101,7 +102,7 @@ MI25 #1 of 2 bought 2026-11-18 ($81.18 paid, $50 promo confirmed), arriving Nov 
 
 Krish's parts (known 2026-11-21): MSI Z270 Gaming M5, i7-6700K, 8 GB DDR4. They pass every check except form factor: the board is ATX and the Q300L V3 takes mATX only. The Q300L order was cancelled by the seller on 2026-11-21, no charge. Power the board, CPU and RAM on the motherboard box first: BIOS update, memtest.
 
-Still to buy now: ATX case (NZXT H5 Flow), CPU cooler, duct print. Maybe a second 8 GB DDR4 stick matching his. MI25 #2: mid-January 2027, after the one-card build runs well over winter break.
+Still to buy now: ATX case (NZXT H5 Flow), CPU cooler, duct print. A second 8 GB DDR4 stick unless Krish has one. MI25 #2: mid-January 2027, after the one-card build runs well over winter break.
 
 ## Review suggestions (2026-11-17, not yet decided)
 
@@ -141,6 +142,8 @@ Lyra-Server/
 │   ├── purchases.md                   purchase log and credits
 │   ├── lyra-spec-v4.pdf               current spec: parts, prices, risks, software
 │   ├── lyra-spec-v4.html              source for the v4 PDF
+│   ├── lyra-spec-v4-single.pdf        single-GPU starting build
+│   ├── lyra-spec-v4-single.html       source for the v4-single PDF
 │   ├── archive-specs/
 │   │   ├── lyra-spec-v1.pdf
 │   │   ├── lyra-spec-v2.pdf
@@ -148,6 +151,8 @@ Lyra-Server/
 │   └── images/
 │       ├── lyra-build-schematic.py    writes the SVG: isometric, 0.9 px/mm, part positions in mm
 │       ├── lyra-build-schematic.svg   schematic: to scale, glass side, front on the right
+│       ├── lyra-build-schematic-single.svg  single-GPU schematic (--single)
+│       ├── lyra-build-schematic-single.png
 │       └── lyra-build-schematic.png   render used in the README and spec page 2
 └── software/
     ├── lyrad/                         Python 3.12 package, uv

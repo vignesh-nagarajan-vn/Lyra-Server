@@ -1,6 +1,6 @@
 # Purchases
 
-Every part bought for Lyra. Prices are what was paid, tax included. Spec budget (v4, pre-tax) is $310.25.
+Every part bought for Lyra. Prices are what was paid, tax included. Spec budget (v4, pre-tax) is $340.24 for two GPUs, $262.25 single-GPU.
 
 | Date | Part | Seller | Item | Shipping | Tax | Paid | Notes |
 |---|---|---|---|---|---|---|---|

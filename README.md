@@ -12,6 +12,9 @@ Lyra is a compact AI server I'm building with my roommate Krish in our dorm in M
 
 Two passive AMD Radeon Instinct MI25 cards (16 GB HBM2 each, 32 GB total) sit in an NZXT H5 Flow, an ATX mid-tower with a mesh front. A 3D-printed duct with a divider feeds each card its own airflow channel. Full parts list, prices and risks: [Lyra spec v4](docs/lyra-spec-v4.pdf). Earlier versions are in [docs/archive-specs](docs/archive-specs/).
 
+- **sGPU (single GPU):** the starting build, one MI25 running the big model for all work ([spec v4-single](docs/lyra-spec-v4-single.pdf)).
+- **dGPU (dual GPU):** the full build from mid-January, a main and a bulk model on separate cards ([spec v4](docs/lyra-spec-v4.pdf)).
+
 ## Functionality
 
 ```mermaid
