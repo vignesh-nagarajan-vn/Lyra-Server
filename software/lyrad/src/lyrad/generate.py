@@ -81,6 +81,7 @@ RestartSec=5
 NoNewPrivileges=true
 ProtectHome=read-only
 StateDirectory=lyra
+StateDirectoryMode=0750
 
 [Install]
 WantedBy=multi-user.target

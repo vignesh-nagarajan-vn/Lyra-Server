@@ -11,6 +11,7 @@ import os
 import re
 import shutil
 import time
+import uuid
 from pathlib import Path
 
 GITHUB_URL = re.compile(r"^https://github\.com/[\w.-]+/[\w.-]+?(\.git)?/?$")
@@ -31,6 +32,7 @@ class RepoManager:
         self.allow_local = allow_local  # tests only: lets file paths through
         self.git = git
         self.reuse_seconds = reuse_seconds
+        self._locks: dict[str, asyncio.Lock] = {}  # one clone at a time per handle
 
     def _env(self, use_token: bool) -> dict:
         env = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
@@ -63,16 +65,19 @@ class RepoManager:
     async def clone(self, url: str, ref: str | None, owner: str, use_token: bool) -> dict:
         self._check_url(url)
         handle = hashlib.sha1(f"{owner}\0{url}\0{ref}".encode()).hexdigest()[:12]
+        async with self._locks.setdefault(handle, asyncio.Lock()):
+            return await self._clone(handle, url, ref, owner, use_token)
+
+    async def _clone(self, handle: str, url: str, ref: str | None, owner: str,
+                     use_token: bool) -> dict:
         d = self.root / handle
         meta_file = d / ".lyra-meta.json"
         if meta_file.exists():
             meta = json.loads(meta_file.read_text(encoding="utf-8"))
             if time.time() - meta["created"] < self.reuse_seconds:
                 return meta
-            shutil.rmtree(d, ignore_errors=True)
-        tmp = self.root / f".{handle}.tmp"
-        shutil.rmtree(tmp, ignore_errors=True)
         self.root.mkdir(parents=True, exist_ok=True)
+        tmp = self.root / f".{handle}.{uuid.uuid4().hex[:8]}.tmp"
         try:
             if ref and SHA.match(ref):
                 await self._git("init", "-q", str(tmp))
@@ -84,15 +89,23 @@ class RepoManager:
                 args = ["clone", "-q", "--depth", "1"] + (["--branch", ref] if ref else [])
                 await self._git(*args, url, str(tmp), use_token=use_token)
             sha = await self._git("rev-parse", "HEAD", cwd=tmp)
-            shutil.rmtree(d, ignore_errors=True)
+            meta = {"handle": handle, "owner": owner, "url": url, "ref": ref, "sha": sha,
+                    "created": time.time()}
+            (tmp / ".lyra-meta.json").write_text(json.dumps(meta), encoding="utf-8")
+            # Swap the new tree in, so an old one stays whole until the new one is ready.
+            old = self.root / f".{handle}.{uuid.uuid4().hex[:8]}.old"
+            if d.exists():
+                d.rename(old)
             tmp.rename(d)
+            shutil.rmtree(old, ignore_errors=True)
         except BaseException:
             shutil.rmtree(tmp, ignore_errors=True)
             raise
-        meta = {"handle": handle, "owner": owner, "url": url, "ref": ref, "sha": sha,
-                "created": time.time()}
-        meta_file.write_text(json.dumps(meta), encoding="utf-8")
         return meta
+
+    def meta(self, handle: str, owner: str) -> dict:
+        d = self.path(handle, owner)
+        return json.loads((d / ".lyra-meta.json").read_text(encoding="utf-8"))
 
     def path(self, handle: str, owner: str) -> Path:
         if not re.fullmatch(r"[0-9a-f]{12}", handle or ""):
@@ -129,7 +142,10 @@ class RepoManager:
             p = (base / rel).resolve()
             if not p.is_relative_to(base):
                 continue
-            raw = p.read_bytes()
+            try:
+                raw = p.read_bytes()
+            except OSError:
+                continue  # gone: the handle was re-cloned while reading
             if b"\0" in raw[:4096]:
                 continue  # binary
             text = raw.decode("utf-8", errors="replace")
@@ -146,6 +162,10 @@ class RepoManager:
         if not self.root.is_dir():
             return 0
         for d in self.root.iterdir():
+            if d.name.startswith(".") and d.suffix in (".tmp", ".old"):
+                if d.stat().st_mtime < older_than:  # left by a crash mid-clone
+                    shutil.rmtree(d, ignore_errors=True)
+                continue
             meta = d / ".lyra-meta.json"
             if meta.exists() and json.loads(meta.read_text(encoding="utf-8"))["created"] < \
                     older_than:

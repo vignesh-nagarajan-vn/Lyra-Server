@@ -161,7 +161,9 @@ def build_mcp(lyra: Lyra, auth: Auth) -> MCPServer:
     @mcp.tool()
     @expected_errors
     async def search(query: str, corpus: str, ctx: Context, k: int = 5) -> dict:
-        """Semantic search. corpus is 'notes' (owner only) or a repo handle."""
+        """Semantic search. corpus is 'notes' (owner only) or a repo handle. The first search
+        of a repo commit returns state='indexing' and a job id: poll `status`, then search
+        again for state='ready' results."""
         return await lyra.search(await _caller(ctx, auth), query, corpus, k)
 
     @mcp.tool()

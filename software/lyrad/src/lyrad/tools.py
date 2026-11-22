@@ -28,6 +28,9 @@ from .structured import structured_chat
 # Characters of repo or input context per request, leaving room for the answer.
 CONTEXT_CHARS = {"main": 80_000, "bulk": 40_000}
 MAX_MAP_ITEMS = 2000
+# Text of a repo indexed for `search`, about 250K tokens: tens of minutes of CPU embedding at
+# most, and it runs as a job, never inside a tool call.
+REPO_INDEX_CHARS = 1_000_000
 
 CODE_STEP_SCHEMA = {
     "type": "object",
@@ -72,12 +75,9 @@ class Lyra:
         self.context_chars = {**CONTEXT_CHARS, "bulk": CONTEXT_CHARS["main"]} if cfg.single \
             else dict(CONTEXT_CHARS)
         self.background = Caller("background", "background", background_key)
-        self.scheduler = Scheduler(store, {"task": self._job_task, "map": self._job_map},
-                                   cfg.jobs.max_running)
+        self.scheduler = Scheduler(store, {"task": self._job_task, "map": self._job_map,
+                                           "index": self._job_index}, cfg.jobs.max_running)
         self.search_index = SearchIndex(store)
-        # Callers' keys stay in memory only. A job requeued after a restart runs with the
-        # provider's default (background) key.
-        self._job_keys: dict[str, str] = {}
         self.workflows: list = []  # RepoWatcher / NotesDigest, started by the server
         self.started = time.time()
 
@@ -141,6 +141,12 @@ class Lyra:
         if caller.cls not in allowed:
             raise ToolError(f"{what} is not available to your key")
 
+    def _submit_job(self, caller: Caller, kind: str, payload: dict) -> str:
+        job_id = self.scheduler.submit(caller.name, caller.cls, kind, payload)
+        if caller.key:  # kept until the job ends, so a restart does not lose it
+            self.store.set_job_key(job_id, caller.key)
+        return job_id
+
     # tools
 
     async def ask(self, caller: Caller, prompt: str, context: str = "", repo: str | None = None,
@@ -168,9 +174,7 @@ class Lyra:
             self.repos.path(repo, caller.name)  # fail now, not inside the job
         payload = {"task": task, "inputs": inputs, "repo": repo, "paths": paths,
                    "schema": schema, "execute": execute, "fast": fast}
-        job_id = self.scheduler.submit(caller.name, caller.cls, "task", payload)
-        if caller.key:
-            self._job_keys[job_id] = caller.key
+        job_id = self._submit_job(caller, "task", payload)
         return {"job_id": job_id, "state": "queued"}
 
     def map(self, caller: Caller, template: str, items: list[Any],
@@ -180,10 +184,8 @@ class Lyra:
             raise ToolError("template must contain {item}")
         if not items or len(items) > MAX_MAP_ITEMS:
             raise ToolError(f"give 1 to {MAX_MAP_ITEMS} items")
-        job_id = self.scheduler.submit(caller.name, caller.cls, "map",
-                                       {"template": template, "items": items, "schema": schema})
-        if caller.key:
-            self._job_keys[job_id] = caller.key
+        job_id = self._submit_job(caller, "map",
+                                  {"template": template, "items": items, "schema": schema})
         return {"job_id": job_id, "state": "queued", "items": len(items)}
 
     def status(self, caller: Caller, job_id: str) -> dict:
@@ -221,16 +223,32 @@ class Lyra:
         embed = lambda t: self.embed(caller, t)  # noqa: E731
         if corpus == "notes":
             self._require(caller, ["owner"], "the notes corpus")
-            return {"results": await self.search_index.query(embed, "notes", query, k)}
+            return {"state": "ready",
+                    "results": await self.search_index.query(embed, "notes", query, k)}
         try:
-            self.repos.path(corpus, caller.name)
+            sha = self.repos.meta(corpus, caller.name)["sha"]
         except RepoError as e:
             raise ToolError(f"corpus must be 'notes' or one of your repo handles ({e})") from e
-        name = f"repo:{corpus}"
-        if not self.store.has_corpus(name):
-            for rel, text in self.repos.read(corpus, caller.name, ["*"], 3_000_000):
-                await self.search_index.index(embed, name, rel, text, rel)
-        return {"results": await self.search_index.query(embed, name, query, k)}
+        # A repo is embedded once per commit, by a job: on the CPU that can take minutes.
+        # One index job per handle at a time, so two never write the same corpus.
+        mark_key = f"index:repo:{corpus}"
+        mark = self.store.kv_get(mark_key)
+        if mark and not mark.get("done"):
+            job = self.store.get_job(mark["job"])
+            if job and job["state"] in ("queued", "running"):
+                return self._indexing(job["id"])
+        elif mark and mark.get("sha") == sha:
+            return {"state": "ready", "results": await self.search_index.query(
+                embed, f"repo:{corpus}", query, k)}
+        job_id = self._submit_job(caller, "index", {"handle": corpus})
+        self.store.kv_set(mark_key, {"job": job_id, "sha": sha, "done": False})
+        return self._indexing(job_id)
+
+    @staticmethod
+    def _indexing(job_id: str) -> dict:
+        return {"state": "indexing", "job_id": job_id, "results": [],
+                "message": "Indexing this repo first. Poll `status` with the job id, then "
+                           "search again."}
 
     async def run(self, caller: Caller, code: str | None = None, command: str | None = None,
                   files: dict[str, str] | None = None, repo: str | None = None,
@@ -271,7 +289,22 @@ class Lyra:
     # job handlers
 
     def _job_caller(self, ctx: JobContext) -> Caller:
-        return Caller(ctx.job["owner"], ctx.cls, self._job_keys.pop(ctx.id, None))
+        return Caller(ctx.job["owner"], ctx.cls, self.store.job_key(ctx.id))
+
+    async def _job_index(self, ctx: JobContext) -> dict:
+        caller = self._job_caller(ctx)
+        handle = ctx.job["payload"]["handle"]
+        name = f"repo:{handle}"
+        sha = self.repos.meta(handle, caller.name)["sha"]
+        files = self.repos.read(handle, caller.name, ["*"], REPO_INDEX_CHARS)
+        self.store.delete_corpus(name)  # drop any partial index from an interrupted run
+        chunks = 0
+        for i, (rel, text) in enumerate(files):
+            chunks += await self.index(name, rel, text, rel, caller)
+            ctx.progress((i + 1) / len(files), f"{i + 1}/{len(files)} files")
+        self.store.kv_set(f"index:{name}", {"job": ctx.id, "sha": sha, "done": True})
+        return {"handle": handle, "sha": sha, "files": len(files), "chunks": chunks,
+                "truncated": sum(len(t) for _, t in files) >= REPO_INDEX_CHARS}
 
     async def _job_task(self, ctx: JobContext) -> dict:
         p = ctx.job["payload"]
@@ -367,4 +400,7 @@ class Lyra:
                     handle = name.split(":", 1)[1]
                     if not (self.repos.root / handle).exists():
                         self.store.delete_corpus(name)
+                for key in self.store.kv_keys("index:repo:"):
+                    if not (self.repos.root / key.rsplit(":", 1)[1]).exists():
+                        self.store.kv_delete(key)
             await asyncio.sleep(every_s)

@@ -49,33 +49,59 @@ class StaticAuth:
         return self._tokens.get(token)
 
 
+class _Unavailable(Exception):
+    """LiteLLM could not answer (down, starting up, or erroring). Never cached."""
+
+
 class LiteLLMAuth:
     """Looks a key up in LiteLLM (/key/info) and caches the answer. Revoked keys stop working
-    once the cache entry expires. The class comes from the key's metadata.lyra_class."""
+    once the cache entry expires. The class comes from the key's metadata.lyra_class.
+
+    Only LiteLLM's real answers are cached: a valid key for `cache_seconds`, an unknown or
+    blocked key for `negative_seconds`. When LiteLLM is down every request asks again, so
+    access returns as soon as it is back. The cache holds at most `max_entries` keys."""
 
     def __init__(self, base_url: str, master_key: str, cache_seconds: int = 60,
-                 transport: httpx.AsyncBaseTransport | None = None):
+                 transport: httpx.AsyncBaseTransport | None = None,
+                 negative_seconds: int = 10, max_entries: int = 1024):
         self.base_url = base_url.rstrip("/")
         self.master_key = master_key
         self.cache_seconds = cache_seconds
+        self.negative_seconds = min(negative_seconds, cache_seconds)
+        self.max_entries = max_entries
         self._cache: dict[str, tuple[float, Caller | None]] = {}
         self._client = httpx.AsyncClient(timeout=10, transport=transport)
 
     async def resolve(self, token: str) -> Caller | None:
         digest = hashlib.sha256(token.encode()).hexdigest()
         hit = self._cache.get(digest)
-        if hit and time.monotonic() - hit[0] < self.cache_seconds:
+        if hit and time.monotonic() < hit[0]:
             return hit[1]
-        caller = await self._lookup(token, digest)
-        self._cache[digest] = (time.monotonic(), caller)
+        try:
+            caller = await self._lookup(token, digest)
+        except _Unavailable:
+            return None
+        self._remember(digest, caller)
         return caller
+
+    def _remember(self, digest: str, caller: Caller | None) -> None:
+        now = time.monotonic()
+        self._cache.pop(digest, None)
+        if len(self._cache) >= self.max_entries:
+            self._cache = {k: v for k, v in self._cache.items() if v[0] > now}
+            while len(self._cache) >= self.max_entries:  # still full: drop the oldest
+                self._cache.pop(next(iter(self._cache)))
+        ttl = self.cache_seconds if caller else self.negative_seconds
+        self._cache[digest] = (now + ttl, caller)
 
     async def _lookup(self, token: str, digest: str) -> Caller | None:
         try:
             r = await self._client.get(f"{self.base_url}/key/info", params={"key": token},
                                        headers={"Authorization": f"Bearer {self.master_key}"})
-        except httpx.HTTPError:
-            return None
+        except httpx.HTTPError as e:
+            raise _Unavailable from e
+        if r.status_code >= 500:
+            raise _Unavailable
         if r.status_code != 200:
             return None
         info = (r.json() or {}).get("info") or {}

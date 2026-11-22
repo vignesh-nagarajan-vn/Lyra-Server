@@ -95,6 +95,7 @@ flowchart LR
 - No router ports are opened. Tailscale is the private network; Funnel is the only public entry point, and it only exposes Open WebUI behind per-person logins.
 - `lyrad` and LiteLLM require a bearer token or API key on every request, even on the tailnet.
 - Secrets live in an env file on Lyra, never in this repo (it is public). The repo carries `.env.example` files only.
+- A caller's key is kept in `lyrad`'s database (owner-only file) only while their job is queued or running. Key lookups are cached for a minute; when LiteLLM is down, nothing is cached and every request asks again.
 - `lyrad` runs as the unprivileged `lyra` user. Cloned repos go in a scratch directory that is cleared on a schedule.
 - Code from `run` and `execute` jobs runs in a throwaway container with no network, no capabilities, a read-only root and resource limits. Only the owner class can run code. Membership in the `docker` group is root-equivalent, so `lyra` uses rootless Docker.
 - The GitHub token is read-only, scoped to chosen repos, and only used for the owner's requests and the repo watcher.

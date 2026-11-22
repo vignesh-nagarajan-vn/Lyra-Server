@@ -4,7 +4,7 @@ Lyra is a compact AI server I'm building with my roommate Krish in our dorm in M
 
 - **Naming:** each MI25 runs a Vega 10 chip, and Vega is the brightest star in the constellation Lyra.
 - **Criteria:** cheap (<$500), capable (24/7 split workflow on separate GPUs), compact, quiet, aesthetic
-- **Status:** first MI25, PSU, fans, power cord and SSD bought ([purchase log](docs/purchases.md)). Krish's board is an ATX MSI Z270 Gaming M5 with an i7-6700K, so the mATX case order was cancelled for an ATX one. Still to buy: the case and a CPU cooler. Lyra starts on one MI25 running the big model; the second card comes in mid-January after it runs well over winter break. The software is built and tested against a mock model.
+- **Status:** every part of the one-card build is bought: the first MI25, PSU, fans, power cord, SSD, an NZXT H5 Flow case and a CPU cooler ([purchase log](docs/purchases.md)). Krish supplies the board (an ATX MSI Z270 Gaming M5), an i7-6700K and 8 GB of RAM. Lyra starts on one MI25 running the big model; the second card comes in mid-January after it runs well over winter break. The software is built and tested against a mock model.
 
 ## Schematic
 
@@ -50,7 +50,7 @@ No router ports are opened. GPU 0's model is chosen on paper and gets a go/no-go
 
 | Path | What it is |
 |---|---|
-| [software/lyrad](software/lyrad/) | The daemon: MCP server, job queue, sandbox, power and fan control, workflows, bench and eval |
+| [software/lyrad](software/lyrad/) | The daemon: MCP server, job queue, sandbox, power/fan control, workflows, bench/eval |
 | [software/lyrac](software/lyrac/) | Claude Code plugin: the MCP connection and a `delegate` skill |
 | [software/deploy](software/deploy/) | Ubuntu setup script, Docker Compose file for LiteLLM and Open WebUI, sandbox image |
 

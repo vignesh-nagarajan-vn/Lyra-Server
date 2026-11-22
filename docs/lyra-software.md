@@ -57,7 +57,7 @@ Streamable HTTP at `/mcp` on `:8090`, bound to localhost and published on the ta
 | `cancel` | job id | whether it was cancelled | |
 | `map` | prompt template with `{item}`, items, schema | job id; `result` has one entry per item | GPU 1, 4 slots in parallel |
 | `repo` | git URL, branch or commit | handle and file list | Lyra disk |
-| `search` | query, corpus (`notes` or a repo handle) | ranked chunks | CPU embeddings |
+| `search` | query, corpus (`notes` or a repo handle) | ranked chunks; the first search of a repo commit returns an index job id instead | CPU embeddings |
 | `run` | code or command, files, repo handle | stdout, stderr, exit code, output files | sandbox |
 | `reviews` | repo, limit | repo watcher reviews | |
 | `health` | none | temps, power, fans, queue depth, models | |
@@ -77,12 +77,13 @@ Streamable HTTP at `/mcp` on `:8090`, bound to localhost and published on the ta
 
 - One lane per model server, sized to its slots: main 1, bulk 4, embeddings 1. Every model call waits for a slot in its lane.
 - Waiting calls are served by class (owner, then friends, then background), then by arrival. Nothing already running is preempted.
-- Jobs live in SQLite and survive restarts; a job that was running when `lyrad` stopped goes back to the queue.
+- Jobs live in SQLite and survive restarts; a job that was running when `lyrad` stopped goes back to the queue. The caller's key is stored with the job until it ends, so a requeued job still runs under that key.
+- Repo search embeds a repo (up to 1M characters) in an index job, once per commit and one job per handle at a time. `search` returns the job id while it runs.
 - Finished jobs and cloned repos are cleared after `retention_hours`.
 
 ### Sandbox (`run`)
 
-Each run is a fresh Docker container: no network, all capabilities dropped, read-only root filesystem, a nobody user, CPU, memory, process and time limits. The job's scratch folder is mounted at `/work`; a repo handle is mounted read-only at `/repo`; the datasets folder on Lyra is mounted read-only at `/data`. The image has Python with numpy, pandas, scipy, scikit-learn, matplotlib and CPU PyTorch. Datasets reach Lyra by copying them into the datasets folder (scp or Taildrop).
+Each run is a fresh Docker container: no network, all capabilities dropped, no new privileges, read-only root filesystem, CPU, memory, process and time limits. Code runs as root inside the container, which rootless Docker maps to the unprivileged `lyra` user on the host; only `/work` and a 512 MB `/tmp` are writable. The job's scratch folder is mounted at `/work`; a repo handle is mounted read-only at `/repo`; the datasets folder on Lyra is mounted read-only at `/data`. The image has Python with numpy, pandas, scipy, scikit-learn, matplotlib and CPU PyTorch. Datasets reach Lyra by copying them into the datasets folder (scp or Taildrop).
 
 ### Workflows (24/7, background class)
 

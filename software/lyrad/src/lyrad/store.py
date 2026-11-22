@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
+import os
 import sqlite3
 import threading
 import time
@@ -32,6 +34,7 @@ CREATE TABLE IF NOT EXISTS chunks (
 );
 CREATE INDEX IF NOT EXISTS chunks_corpus ON chunks(corpus, source);
 CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS job_keys (job_id TEXT PRIMARY KEY, key TEXT NOT NULL);
 """
 
 TERMINAL = ("done", "failed", "cancelled")
@@ -51,6 +54,10 @@ class Store:
     def __init__(self, path: str | Path):
         if str(path) != ":memory:":
             Path(path).parent.mkdir(parents=True, exist_ok=True)
+            # Owner-only: the database holds callers' keys while their jobs wait or run.
+            Path(path).touch(mode=0o600, exist_ok=True)
+            with contextlib.suppress(OSError):
+                os.chmod(path, 0o600)
         self._db = sqlite3.connect(str(path), check_same_thread=False, isolation_level=None)
         self._db.row_factory = sqlite3.Row
         self._lock = threading.Lock()
@@ -87,6 +94,19 @@ class Store:
             fields["result"] = json.dumps(fields["result"])
         cols = ", ".join(f"{k} = ?" for k in fields)
         self._q(f"UPDATE jobs SET {cols} WHERE id = ?", (*fields.values(), job_id))
+        if fields.get("state") in TERMINAL:
+            self._q("DELETE FROM job_keys WHERE job_id = ?", (job_id,))
+
+    # A caller's LiteLLM key is kept only while their job is queued or running, so a job
+    # requeued after a restart still runs (and is billed) under the caller's own key. The
+    # lyra user can already read the LiteLLM master key in lyra.env, so this adds no exposure.
+
+    def set_job_key(self, job_id: str, key: str) -> None:
+        self._q("INSERT OR REPLACE INTO job_keys (job_id, key) VALUES (?, ?)", (job_id, key))
+
+    def job_key(self, job_id: str) -> str | None:
+        rows = self._q("SELECT key FROM job_keys WHERE job_id = ?", (job_id,))
+        return rows[0]["key"] if rows else None
 
     def queued_jobs(self, ranks: dict[str, int]) -> list[dict]:
         rows = self._q("SELECT * FROM jobs WHERE state = 'queued' ORDER BY created")
@@ -107,6 +127,8 @@ class Store:
             cur = self._db.execute(
                 "DELETE FROM jobs WHERE state IN ('done', 'failed', 'cancelled') AND finished < ?",
                 (older_than,))
+            self._db.execute("DELETE FROM job_keys WHERE job_id NOT IN "
+                             "(SELECT id FROM jobs WHERE state IN ('queued', 'running'))")
             return cur.rowcount
 
     # reviews
@@ -189,3 +211,10 @@ class Store:
 
     def kv_set(self, key: str, value: Any) -> None:
         self._q("INSERT OR REPLACE INTO kv (key, value) VALUES (?, ?)", (key, json.dumps(value)))
+
+    def kv_delete(self, key: str) -> None:
+        self._q("DELETE FROM kv WHERE key = ?", (key,))
+
+    def kv_keys(self, prefix: str) -> list[str]:
+        rows = self._q("SELECT key FROM kv WHERE substr(key, 1, ?) = ?", (len(prefix), prefix))
+        return [r["key"] for r in rows]

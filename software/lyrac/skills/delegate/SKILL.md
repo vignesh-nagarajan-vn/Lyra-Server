@@ -33,7 +33,7 @@ Lyra's models are weaker than you. Delegate work that is large, parallel or mech
 | `map` | One prompt template containing `{item}` over a list of items, on the bulk model. Returns a job id |
 | `status`, `result`, `cancel` | Follow a job. Poll `status` every 10 to 30 seconds, not in a tight loop |
 | `repo` | Clone a GitHub URL at a branch, tag or commit and get a handle. Pass the handle and `paths` globs to `ask` or `submit` instead of pasting files |
-| `search` | Semantic search over a repo handle or the owner's `notes` |
+| `search` | Semantic search over a repo handle or the owner's `notes`. The first search of a repo commit returns `state: indexing` and a job id: poll `status`, then search again |
 | `run` | Run code you wrote yourself in the sandbox (owner only) |
 | `reviews` | The repo watcher's latest commit and PR reviews (owner only) |
 | `health` | Temperatures, queue depth and loaded models. Check it if calls are slow |

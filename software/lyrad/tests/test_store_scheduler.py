@@ -39,6 +39,24 @@ def test_reviews_notes_chunks_kv(store):
     assert not store.has_corpus("notes")
     store.kv_set("k", {"a": [1]})
     assert store.kv_get("k") == {"a": [1]} and store.kv_get("missing", 5) == 5
+    store.kv_set("index:repo:abc", 1)
+    store.kv_set("index:repo_x", 2)  # "_" must not act as a LIKE wildcard
+    assert store.kv_keys("index:repo:") == ["index:repo:abc"]
+    store.kv_delete("index:repo:abc")
+    assert store.kv_get("index:repo:abc") is None
+
+
+def test_job_keys_live_until_the_job_ends(store):
+    a = store.add_job("v", "owner", "task", {})
+    b = store.add_job("v", "owner", "task", {})
+    store.set_job_key(a, "sk-a")
+    store.set_job_key(b, "sk-b")
+    store.update_job(a, state="running")
+    assert store.requeue_running() == 1 and store.job_key(a) == "sk-a"  # survives a restart
+    store.update_job(a, state="done", finished=time.time())
+    assert store.job_key(a) is None and store.job_key(b) == "sk-b"
+    store.update_job(b, state="cancelled", finished=time.time())
+    assert store.job_key(b) is None
 
 
 async def test_lane_serves_by_class_then_arrival():

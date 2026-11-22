@@ -128,7 +128,7 @@ async def test_execute_loop(lyra_env):
     runner.cancel()
 
 
-async def test_repo_ask_and_search(lyra_env, tmp_path):
+async def test_repo_ask(lyra_env, tmp_path):
     lyra, provider = lyra_env
     src = git_repo(tmp_path / "src-repo")
     r = await lyra.repo(OWNER, str(src), "main")
@@ -136,12 +136,80 @@ async def test_repo_ask_and_search(lyra_env, tmp_path):
     await lyra.ask(OWNER, "What is the ttl?", repo=r["handle"], paths=["src/*.py"])
     sent = provider.calls[-1]["messages"][-1]["content"]
     assert "def put_cached" in sent and "# Demo" not in sent
-    hits = (await lyra.search(OWNER, "caching ttl values", r["handle"], k=2))["results"]
-    assert hits and hits[0]["source"] in ("README.md", "src/cache.py")
     with pytest.raises(ToolError):  # handles belong to their creator
         await lyra.ask(FRIEND, "x", repo=r["handle"])
     with pytest.raises(ToolError, match="github.com"):
         await lyra.repo(OWNER, "file:///etc")
+
+
+@pytest.mark.parametrize("mode", ["dgpu", "sgpu"])
+async def test_repo_search_indexes_in_a_job(tmp_path, example_cfg, mode):
+    example_cfg.gpus.mode = mode
+    lyra, provider = make_lyra(tmp_path, example_cfg)
+    r = await lyra.repo(OWNER, str(git_repo(tmp_path / "src-repo")), "main")
+    first = await lyra.search(OWNER, "caching ttl values", r["handle"], k=2)
+    assert first["state"] == "indexing" and first["results"] == []
+    assert not any("embed" in c for c in provider.calls)  # nothing embedded inside the call
+    again = await lyra.search(OWNER, "caching ttl values", r["handle"])
+    assert again["job_id"] == first["job_id"]  # one index job per commit
+    runner = await run_scheduler(lyra)
+    job = await lyra.scheduler.wait(first["job_id"])
+    assert job["state"] == "done", job["error"]
+    assert job["result"]["files"] == 2 and not job["result"]["truncated"]
+    assert lyra.status(OWNER, first["job_id"])["state"] == "done"
+    assert all(c["key"] == "sk-owner" for c in provider.calls if "embed" in c)
+    ready = await lyra.search(OWNER, "caching ttl values", r["handle"], k=2)
+    assert ready["state"] == "ready"
+    assert ready["results"][0]["source"] in ("README.md", "src/cache.py")
+    with pytest.raises(ToolError, match="repo handles"):
+        await lyra.search(FRIEND, "x", r["handle"])
+    await lyra.scheduler.stop()
+    runner.cancel()
+
+
+async def test_repo_search_reindexes_a_new_commit(lyra_env, tmp_path):
+    lyra, _ = lyra_env
+    lyra.repos.reuse_seconds = 0
+    src = git_repo(tmp_path / "src-repo")
+    r = await lyra.repo(OWNER, str(src), "main")
+    runner = await run_scheduler(lyra)
+    await lyra.scheduler.wait((await lyra.search(OWNER, "q", r["handle"]))["job_id"])
+    assert (await lyra.search(OWNER, "q", r["handle"]))["state"] == "ready"
+    (src / "NEW.md").write_text("dijkstra\n")
+    subprocess.run(["git", "add", "NEW.md"], cwd=src, check=True)
+    subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", "commit",
+                    "-qm", "add"], cwd=src, check=True)
+    r2 = await lyra.repo(OWNER, str(src), "main")
+    assert r2["handle"] == r["handle"] and r2["sha"] != r["sha"]
+    redo = await lyra.search(OWNER, "dijkstra", r["handle"])
+    assert redo["state"] == "indexing"
+    job = await lyra.scheduler.wait(redo["job_id"])
+    assert job["result"]["files"] == 3
+    await lyra.scheduler.stop()
+    runner.cancel()
+
+
+async def test_concurrent_clones_of_one_ref(lyra_env, tmp_path):
+    lyra, _ = lyra_env
+    src = str(git_repo(tmp_path / "src-repo"))
+    a, b = await asyncio.gather(lyra.repo(OWNER, src, "main"), lyra.repo(OWNER, src, "main"))
+    assert a["handle"] == b["handle"] and a["sha"] == b["sha"]
+    assert [p.name for p in lyra.repos.root.iterdir()] == [a["handle"]]  # no temp dirs left
+    assert lyra.repos.files(a["handle"], OWNER.name) ==["README.md", "src/cache.py"]
+
+
+async def test_job_keeps_callers_key_across_restart(tmp_path, example_cfg):
+    lyra, _ = make_lyra(tmp_path, example_cfg)
+    j = lyra.submit(FRIEND, "summarize", inputs="text")["job_id"]
+    lyra.store.update_job(j, state="running")  # lyrad stopped mid-job
+    lyra.store._db.close()
+    lyra2, provider2 = make_lyra(tmp_path, example_cfg)  # same database: a restart
+    runner = await run_scheduler(lyra2)
+    job = await lyra2.scheduler.wait(j)
+    assert job["state"] == "done" and provider2.calls[-1]["key"] == "sk-friend"
+    assert lyra2.store.job_key(j) is None  # gone once the job ends
+    await lyra2.scheduler.stop()
+    runner.cancel()
 
 
 async def test_health(tmp_path, example_cfg, sysfs):

@@ -46,6 +46,7 @@ def test_render_has_no_secrets(example_cfg):
     assert files["gpu-mode"] == "dgpu\n"
     yaml.safe_load(files["litellm.yaml"])
     assert "EnvironmentFile=/etc/lyra/lyra.env" in files["lyrad.service"]
+    assert "StateDirectoryMode=0750" in files["lyrad.service"]  # the db holds job keys
     assert "User=lyra" in files["llama-gpu0.service"]
 
 

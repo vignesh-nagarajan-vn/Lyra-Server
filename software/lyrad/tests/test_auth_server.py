@@ -49,6 +49,48 @@ async def test_litellm_auth_lookup_and_cache():
     assert calls.count("sk-v") == 1  # cached
 
 
+async def test_litellm_auth_outage_is_not_cached():
+    state = {"up": False, "calls": 0}
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        state["calls"] += 1
+        if not state["up"]:
+            raise httpx.ConnectError("refused")
+        return httpx.Response(200, json={"info": {"key_alias": "vignesh",
+                                                  "metadata": {"lyra_class": "owner"}}})
+
+    a = LiteLLMAuth("http://lite", "master", transport=httpx.MockTransport(handler))
+    assert await a.resolve("sk-v") is None  # LiteLLM still starting
+    state["up"] = True
+    assert (await a.resolve("sk-v")).cls == "owner"  # no lockout once it is back
+    assert state["calls"] == 2
+
+
+async def test_litellm_auth_5xx_not_cached_and_unknown_keys_expire_fast():
+    codes = iter([503, 404, 200])
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        code = next(codes)
+        return httpx.Response(code, json={"info": {"key_alias": "new"}} if code == 200 else {})
+
+    a = LiteLLMAuth("http://lite", "master", transport=httpx.MockTransport(handler),
+                    negative_seconds=0)
+    assert await a.resolve("sk-new") is None  # 503: not cached
+    assert await a.resolve("sk-new") is None  # 404: cached for negative_seconds (0 here)
+    assert (await a.resolve("sk-new")).name == "new"  # a key created just now works
+
+
+async def test_litellm_auth_cache_is_bounded():
+    def handler(req: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"info": {"key_alias": req.url.params["key"]}})
+
+    a = LiteLLMAuth("http://lite", "master", transport=httpx.MockTransport(handler),
+                    max_entries=3)
+    for i in range(10):
+        await a.resolve(f"sk-{i}")
+    assert len(a._cache) == 3
+
+
 @pytest.fixture
 def app_env(tmp_path, example_cfg, sysfs, monkeypatch):
     lyra, provider = make_lyra(tmp_path, example_cfg, sysfs)
