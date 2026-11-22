@@ -121,7 +121,7 @@ Curve = list[tuple[float, float]]
 
 class FansCfg(Strict):
     enabled: bool = True
-    hwmon_name: str = "it8686"
+    hwmon_name: str = "nct6795"
     pwm: list[str] = Field(default_factory=lambda: ["pwm2", "pwm3"])
     junction_curve: Curve = Field(default_factory=lambda: [(50, 25), (70, 45), (85, 75), (95, 100)])
     memory_curve: Curve = Field(default_factory=lambda: [(50, 25), (70, 50), (80, 80), (85, 100)])

@@ -14,7 +14,7 @@ How Lyra's hardware, models and services fit together. Decided 2026-11-20. Hardw
 | Where | Role | Model | Size | Serving |
 |---|---|---|---|---|
 | GPU 0 (slot 1) | Main worker: one harder task at a time | Gemma 4 26B-A4B QAT Q4_0 (MoE, ~4B active) | 14.4 GB | `llama-server`, 32K context, 1 slot (64K with q8_0 KV cache) |
-| GPU 1 (slot 3) | Bulk worker: many small tasks in parallel, routing for friends and workflows | Gemma 4 E4B Q8_0 | 8.2 GB | `llama-server`, 4 parallel slots |
+| GPU 1 (slot 4) | Bulk worker: many small tasks in parallel, routing for friends and workflows | Gemma 4 E4B Q8_0 | 8.2 GB | `llama-server`, 4 parallel slots |
 | CPU | Embeddings for search and memory | Qwen3-Embedding-0.6B Q8_0 | ~640 MB | `llama-server --embedding` |
 
 All GPU serving is llama.cpp on the Vulkan backend (Mesa RADV), since ROCm no longer supports the MI25. Each card is capped at 140 W.

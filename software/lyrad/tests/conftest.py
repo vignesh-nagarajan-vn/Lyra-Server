@@ -17,7 +17,7 @@ def anyio_backend():
     return "asyncio"
 
 
-def make_sysfs(root, gpus=("0000:03:00.0", "0000:06:00.0"), fan_chip="it8686"):
+def make_sysfs(root, gpus=("0000:03:00.0", "0000:06:00.0"), fan_chip="nct6795"):
     """Fake /sys with amdgpu hwmon dirs and a Super I/O fan chip."""
     hw = root / "class" / "hwmon"
     for i, pci in enumerate(gpus):

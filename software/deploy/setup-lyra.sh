@@ -101,14 +101,14 @@ step_config() {
 
 step_hwaccess() {
   log "power cap and fan access for the lyra user"
-  # it87 covers most Gigabyte/ASRock Super I/O chips; some boards need
-  # ignore_resource_conflict=1 or force_id. Check `sensors` afterwards.
-  echo it87 > /etc/modules-load.d/lyra.conf
-  modprobe it87 2>/dev/null || echo "it87 did not load; set [fans] enabled = false for now"
+  # nct6775 covers the Nuvoton Super I/O on MSI boards (Z270 Gaming M5).
+  # Check `sensors` afterwards and set [fans] hwmon_name to the chip it shows.
+  echo nct6775 > /etc/modules-load.d/lyra.conf
+  modprobe nct6775 2>/dev/null || echo "nct6775 did not load; set [fans] enabled = false for now"
   cat > /etc/udev/rules.d/90-lyra.rules <<'RULES'
 # Let lyrad (user lyra) set GPU power caps and drive the duct fans.
 SUBSYSTEM=="hwmon", ATTR{name}=="amdgpu", RUN+="/bin/sh -c 'chgrp lyra /sys%p/power1_cap && chmod g+w /sys%p/power1_cap'"
-SUBSYSTEM=="hwmon", ATTR{name}=="it8*", RUN+="/bin/sh -c 'cd /sys%p && chgrp lyra pwm[0-9] pwm[0-9]_enable && chmod g+w pwm[0-9] pwm[0-9]_enable'"
+SUBSYSTEM=="hwmon", ATTR{name}=="nct67*", RUN+="/bin/sh -c 'cd /sys%p && chgrp lyra pwm[0-9] pwm[0-9]_enable && chmod g+w pwm[0-9] pwm[0-9]_enable'"
 RULES
   udevadm control --reload
   udevadm trigger --subsystem-match=hwmon

@@ -21,18 +21,21 @@ A home AI server that any of Vignesh's devices (and friends) can reach to offloa
 
 ## Current spec: v3 (2026-11-20)
 
+Board and case changed 2026-11-21 (Krish's board is ATX). The table below is current; the v3 PDF is not. Make v4 once the new case is bought.
+
 Full spec: [docs/lyra-spec-v3.pdf](docs/lyra-spec-v3.pdf), built from [docs/lyra-spec-v3.html](docs/lyra-spec-v3.html) (print to PDF with headless Chrome). Prices checked 2026-11-17 to 2026-11-20: eBay live, Amazon through price trackers (camelcamelcamel). Rule: buy from Amazon when it matches or beats eBay and Newegg, then Newegg; prefer new when it costs about the same as used. v3 adds the current software plan and moves the fans, case and cord to Amazon. Old versions go in `docs/archive-specs/`.
 
 | Part | Choice | Price |
 |---|---|---|
 | GPUs | 2x AMD Radeon Instinct MI25 16 GB HBM2 (used, passive) | $149.98 |
-| Board/CPU/RAM | From Krish: his old, functional board, CPU and 16 GB DDR4 (models TBD) | $0.00 |
+| Board/CPU/RAM | From Krish: MSI Z270 Gaming M5 (ATX, LGA1151, Z270), Core i7-6700K (4C/8T, HD 530 for setup video), 8 GB DDR4 (one G.Skill stick; he may have a second) | $0.00 |
+| CPU cooler | Thermalright Assassin X 120 Refined SE (Amazon B09LHBFPJ6), not bought. Only if Krish has no cooler; the 6700K shipped without one | $17.89 |
 | PSU | Corsair TX750M 750 W Gold, used, all cables, 4x 6+2-pin. Bought 2026-11-20 for $35 ($37.89 with tax); check all cables on arrival | $35.00 |
-| Case | Cooler Master Q300L V3 (Amazon B0GWK8BPG3, bought 2026-11-20, $44.37 with tax), 34.5 L (386 x 230 x 389 mm), 366 mm GPU, bottom PSU up to 200 mm, 140 mm rear fan included | $40.99 |
+| Case | NZXT H5 Flow (2024), black, CC-H52FB-01. Amazon $59.99 (same at Newegg and Best Buy, checked 2026-11-21), not bought. ATX, 45 L (430 x 225 x 465 mm), 410 mm GPU, mesh front, bottom PSU, 120 mm front and rear fans included, top 2x 120/140. Replaces the Q300L V3 (mATX only; order cancelled 2026-11-21, not charged) | $59.99 |
 | SSD | Micron 1100 256 GB, used, SMART pass, no returns. Bought 2026-11-21 by $15 offer + $5.75 shipping ($22.46 with tax); run a SMART check on arrival | $20.75 |
-| Fans | ARCTIC P12 Pro PST 5-pack, black, new, Amazon (B0DJDDCG4M, bought 2026-11-20, $19.58 with tax). 2 in series on the duct, 2 top exhaust, 1 spare. Plus the case's 140 mm rear exhaust | $18.09 |
+| Fans | ARCTIC P12 Pro PST 5-pack, black, new, Amazon (B0DJDDCG4M, bought 2026-11-20, $19.58 with tax). 2 in series on the duct, 2 top exhaust, 1 spare. Plus the case's 120 mm front and rear fans | $18.09 |
 | Other | Amazon Basics 6 ft C13 cord (B072BYGKZZ) $5.55 (bought 2026-11-20), 3D-printed split GPU duct ~$3 | ~$8.55 |
-| **Total** | | **$273.36** |
+| **Total** | | **$310.25** |
 
 Name: MI25 is Vega 10, Vega is the brightest star in Lyra. Hostname `lyra`.
 
@@ -45,7 +48,7 @@ Details: [docs/architecture.md](docs/architecture.md) and [docs/lyra-software.md
 | Where | Port | Role | Model (decided 2026-11-20) |
 |---|---|---|---|
 | GPU 0, slot 1 | 8080 | Main worker | Gemma 4 26B-A4B QAT Q4_0 (14.4 GB), 32K context, 1 slot. Fallback: GPT-OSS-20B MXFP4 |
-| GPU 1, slot 3 | 8081 | Bulk worker, routing for friends and workflows | One Gemma 4 E4B Q8_0 (8.2 GB), 4 slots. Not two copies |
+| GPU 1, slot 4 | 8081 | Bulk worker, routing for friends and workflows | One Gemma 4 E4B Q8_0 (8.2 GB), 4 slots. Not two copies |
 | CPU | 8082 | Embeddings for `lyrad` search | Qwen3-Embedding-0.6B Q8_0 (~640 MB, 32K context) |
 
 GPU 0 go/no-go, on the card at 140 W, against GPT-OSS-20B ([docs/benchmarks.md](docs/benchmarks.md)). Gemma stays only if it loads with flash attention at 32K or more, gives correct output on fixed prompts, generates at least 25 tok/s and 70% of GPT-OSS's speed, reads prompts at 200 tok/s or more, and beats GPT-OSS on our tasks. Any miss: GPT-OSS-20B.
@@ -77,9 +80,10 @@ llama.cpp, LiteLLM, Open WebUI and Tailscale stay separate tools that `lyrad` co
 ## Known risks
 
 - Cooling is the top risk (~280 W from two passive cards at the 140 W cap). Duct divider gives each card its own channel. Targets: junction < 95 C, memory < 85 C.
-- Card 2 in slot 3 (x4) covers the front-panel headers. Set Above 4G Decoding and AC BACK = Always On in BIOS with one card in. Power on via PSU switch or smart plug.
-- Avoid the B365M DS3H WIFI (one full-length slot).
-- Fit: 267 mm card + ~40-45 mm duct + 2x 25 mm fans = ~360 mm of 366 mm. Measure first; fallback is one fan. PSU at the bottom, bottom fan mount left empty.
+- Cards go in slots 1 and 4, the armored x16 slots (x8/x8 from the CPU; confirm in the manual), with one empty slot between. BIOS (MSI), with one card in: update first, Above 4G memory on (Settings > Advanced > PCI Subsystem), Restore after AC Power Loss = Power On, Initiate Graphic Adapter = IGD. Power on via PSU switch or smart plug.
+- Right-angle SATA ports on the board's front edge sit by the card ends and duct. Use a port the duct does not block. Leave the M.2 slot under card 2 empty.
+- 8 GB RAM is tight with Open WebUI, LiteLLM, Postgres, embeddings and the sandbox. Fine to start; 16 GB is the target.
+- Fit: 267 mm card + ~40-45 mm duct + 2x 25 mm fans = ~360 mm of the H5 Flow's 410 mm, so the included front fan still fits. Measure first. PSU at the bottom.
 - Load ~350-400 W at the 140 W cap. Measure idle draw; old AMD cards may idle high.
 
 ## Setup order
@@ -90,25 +94,23 @@ BIOS with one card, Ubuntu, llama.cpp (Vulkan), one-card thermal test + GPU 0 go
 
 Log every buy in [docs/purchases.md](docs/purchases.md): date, seller, item/shipping/tax, total paid. Cashback and promo credits go in its Credits table (status Pending or Confirmed) and are never subtracted from paid totals. No order numbers, addresses or payment methods (see Rules).
 
-## Status (2026-11-20)
+## Status (2026-11-21)
 
-MI25 #1 of 2 bought 2026-11-18 ($81.18 paid, $50 promo confirmed), arriving Nov 21-28. PSU bought 2026-11-20 ($37.89 paid), arriving Nov 24-Dec 1. Case, fans and cord bought 2026-11-20 on Amazon, arriving Nov 25-30. Micron 1100 SSD bought 2026-11-21 ($22.46 paid), arriving Nov 25-Dec 2. Still to buy: MI25 #2, duct print. "MI25 #1/#2" names the physical cards; "GPU 0/1" names roles. Krish is providing his old, functional motherboard, CPU and 16 GB DDR4; models expected Monday 2026-11-23. Check them against these (also in the spec); buy a B360M DS3H + i3-8100 bundle only if his board fails:
+MI25 #1 of 2 bought 2026-11-18 ($81.18 paid, $50 promo confirmed), arriving Nov 21-28. PSU bought 2026-11-20 ($37.89 paid), arriving Nov 24-Dec 1. Fans and cord bought 2026-11-20 on Amazon, arriving Nov 25-30. Micron 1100 SSD bought 2026-11-21 ($22.46 paid), arriving Nov 25-Dec 2. "MI25 #1/#2" names the physical cards; "GPU 0/1" names roles.
 
-- mATX. The Q300L V3 does not take ATX.
-- Two full-length x16 slots with one slot between them (positions 1 and 3), so two dual-slot cards fit.
-- Above 4G Decoding in BIOS (MI25s need it; older boards may lack it).
-- Video output from the CPU, or a spare GPU for setup. MI25s have no display outputs.
-- AC power-loss restore (Always On).
-- Any replacement board must match his CPU socket and RAM type (DDR3 vs DDR4).
+Krish's parts (known 2026-11-21): MSI Z270 Gaming M5, i7-6700K, 8 GB DDR4. They pass every check except form factor: the board is ATX and the Q300L V3 takes mATX only. The Q300L order was cancelled by the seller on 2026-11-21, no charge. Power the board, CPU and RAM on the motherboard box first: BIOS update, memtest.
+
+Still to buy: MI25 #2, ATX case (NZXT H5 Flow), CPU cooler unless Krish has one, duct print. Maybe a second 8 GB DDR4 stick matching his.
 
 ## Review suggestions (2026-11-17, not yet decided)
 
-- Test Linux fan control (it87 driver) on day one; fallback is a fixed BIOS fan speed.
+- Test Linux fan control on day one (nct6775 driver: MSI uses a Nuvoton Super I/O; confirm the chip name in `/sys/class/hwmon/*/name`); fallback is a fixed BIOS fan speed.
 - With tax, RAM, paste and a power meter, the original build lands at ~$499-515.
 
 ## Open work
 
-- Duct CAD (two-channel, covers both card ends). Design from measured parts, not spec sheets.
+- Duct CAD (two-channel, covers both card ends, cards in slots 1 and 4). Design from measured parts, not spec sheets.
+- Spec v4 with the new board, case and schematic once the case is bought.
 - First run on hardware: `software/deploy/setup-lyra.sh`, then bench, eval and fan control on the real cards. None of it has run on Linux or an MI25 yet.
 - Pin the llama.cpp ref and Docker image digests once a build passes the go/no-go.
 - Pick the notes digest source. Add real eval samples to `software/lyrad/src/lyrad/evals/tasks.py`.

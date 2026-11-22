@@ -4,13 +4,13 @@ Lyra is a compact AI server I'm building with my roommate Krish in our dorm in M
 
 - **Naming:** each MI25 runs a Vega 10 chip, and Vega is the brightest star in the constellation Lyra.
 - **Criteria:** cheap (<$500), capable (24/7 split workflow on separate GPUs), compact, quiet, aesthetic
-- **Status:** first MI25, PSU, case, fans, power cord and SSD bought ([purchase log](docs/purchases.md)). Still to buy: the second MI25. The rest waits on Krish's old board, CPU and 16 GB of DDR4 passing the spec's checks. The software is built and tested against a mock model.
+- **Status:** first MI25, PSU, fans, power cord and SSD bought ([purchase log](docs/purchases.md)). Krish's board is an ATX MSI Z270 Gaming M5 with an i7-6700K, so the mATX case order was cancelled for an ATX one. Still to buy: the second MI25, the case and a CPU cooler. The software is built and tested against a mock model.
 
 ## Schematic
 
 ![Lyra build schematic](docs/images/lyra-build-schematic.png)
 
-Two passive AMD Radeon Instinct MI25 cards (16 GB HBM2 each, 32 GB total) sit in a Cooler Master Q300L V3 case. A 3D-printed duct with a divider feeds each card its own airflow channel. Full parts list, prices and risks: [Lyra spec v3](docs/lyra-spec-v3.pdf). Earlier versions are in [docs/archive-specs](docs/archive-specs/).
+Two passive AMD Radeon Instinct MI25 cards (16 GB HBM2 each, 32 GB total) sit in an ATX mid-tower (NZXT H5 Flow planned; the schematic still shows the original Cooler Master Q300L V3). A 3D-printed duct with a divider feeds each card its own airflow channel. Full parts list, prices and risks: [Lyra spec v3](docs/lyra-spec-v3.pdf). Earlier versions are in [docs/archive-specs](docs/archive-specs/).
 
 ## Functionality
 

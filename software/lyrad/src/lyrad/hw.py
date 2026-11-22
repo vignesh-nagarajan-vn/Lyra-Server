@@ -127,7 +127,7 @@ def in_quiet_hours(spec: str | None, now: dt.time) -> bool:
 
 
 class FanChip:
-    """PWM channels on the motherboard's Super I/O chip (it87 driver)."""
+    """PWM channels on the motherboard's Super I/O chip (nct6775 driver)."""
 
     def __init__(self, hwmon: Path, channels: list[str]):
         self.hwmon = hwmon

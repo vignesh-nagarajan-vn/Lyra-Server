@@ -58,7 +58,7 @@ cards = []            # PCI addresses, gpu0 first; empty = sorted order
 
 [fans]
 enabled = true        # false: fixed BIOS fan speed, lyrad manages power only
-hwmon_name = "it8686" # Super I/O chip name in /sys/class/hwmon/*/name
+hwmon_name = "nct6795" # Super I/O chip name in /sys/class/hwmon/*/name (confirm on the board)
 pwm = ["pwm2", "pwm3"]
 junction_curve = [[50, 25], [70, 45], [85, 75], [95, 100]]
 memory_curve = [[50, 25], [70, 50], [80, 80], [85, 100]]
