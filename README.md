@@ -4,7 +4,7 @@ Lyra is a compact AI server I'm building with my roommate Krish in our dorm in M
 
 - **Naming:** each MI25 runs a Vega 10 chip, and Vega is the brightest star in the constellation Lyra.
 - **Criteria:** cheap (<$500), capable (24/7 split workflow on separate GPUs), compact, quiet, aesthetic
-- **Status:** first MI25, PSU, fans, power cord and SSD bought ([purchase log](docs/purchases.md)). Krish's board is an ATX MSI Z270 Gaming M5 with an i7-6700K, so the mATX case order was cancelled for an ATX one. Still to buy: the second MI25, the case and a CPU cooler. The software is built and tested against a mock model.
+- **Status:** first MI25, PSU, fans, power cord and SSD bought ([purchase log](docs/purchases.md)). Krish's board is an ATX MSI Z270 Gaming M5 with an i7-6700K, so the mATX case order was cancelled for an ATX one. Still to buy: the case and a CPU cooler. Lyra starts on one MI25 running the big model; the second card comes in mid-January after it runs well over winter break. The software is built and tested against a mock model.
 
 ## Schematic
 

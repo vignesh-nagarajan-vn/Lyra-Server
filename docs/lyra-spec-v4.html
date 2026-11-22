@@ -51,14 +51,14 @@
 <body>
 
 <h1>Lyra: a quiet AI box (2&times; AMD MI25 in an NZXT H5 Flow)</h1>
-<p><b>Why &ldquo;Lyra&rdquo;:</b> each MI25 runs AMD&rsquo;s <i>Vega 10</i> chip, and Vega is the brightest star in the constellation Lyra. Two Vegas in one small box. Hostname <code>lyra</code>: Claude Code reaches it through the <code>lyrac</code> plugin, and any other tool through <code>http://lyra:4000/v1</code>.</p>
+<p><b>Why &ldquo;Lyra&rdquo;:</b> each MI25 runs AMD&rsquo;s <i>Vega 10</i> chip, and Vega is the brightest star in the constellation Lyra. Hostname <code>lyra</code>: Claude Code reaches it through the <code>lyrac</code> plugin, and any other tool through <code>http://lyra:4000/v1</code>.</p>
 <div class="sub">Spec v4 (Nov 21, 2026) &middot; prices checked Nov 17&ndash;21 &middot; shipping included &middot; 45 L case &middot; 140 W cap</div>
 
 <table>
   <tr><th style="width:15%">Part</th><th style="width:30%">Listing (click to open)</th><th>Why / notes</th><th class="num" style="width:8%">Shipped</th></tr>
   <tr><td>2&times; AMD Radeon Instinct MI25 16 GB</td>
       <td><a href="https://www.ebay.com/itm/278212490817">MI25 16GB HBM2</a> &middot; animuscompute &middot; $74.99 ea &middot; returns OK</td>
-      <td>Cheapest US listing. Used (datacenter pull). Card 1 bought Nov 18 ($81.18 with tax, $50 promo back). Card 2 still to buy.</td><td class="num">$149.98</td></tr>
+      <td>Cheapest US listing, used. Card 1 bought Nov 18 ($81.18 with tax, $50 promo back); card 2 in mid-January.</td><td class="num">$149.98</td></tr>
   <tr><td>Board + CPU + RAM <span class="chg">(known)</span></td>
       <td>From Krish: MSI Z270 Gaming M5 (ATX) &middot; Intel Core i7-6700K &middot; 8 GB DDR4 (one G.Skill stick)</td>
       <td>Free. Passes every check below except size (ATX), so the case changed.</td><td class="num">$0.00</td></tr>
@@ -85,7 +85,7 @@
       <td>Split duct: one airflow channel per card.</td><td class="num">~$3</td></tr>
   <tr class="total"><td colspan="3">Total (pre-tax)</td><td class="num">$310.25</td></tr>
 </table>
-<div class="callout">Sales tax extra. <b>Bought so far:</b> MI25 #1, PSU, fans, cord and SSD ($167.12 paid with tax). <b>Still to buy:</b> MI25 #2, case, CPU cooler, duct print. Up $36.89 from v3: the ATX case costs $19.00 more than the Q300L, and the cooler adds $17.89. Test the PSU inside its return window (through Dec 31).</div>
+<div class="callout">Sales tax extra. <b>Bought so far:</b> MI25 #1, PSU, fans, cord and SSD ($167.12 paid with tax). <b>Still to buy now:</b> case, CPU cooler, duct print; MI25 #2 in mid-January. Up $36.89 from v3: the ATX case costs $19.00 more than the Q300L, and the cooler adds $17.89. Test the PSU by Dec 31 (return window).</div>
 
 <h2>Parts from Krish: how they check out</h2>
 <table>
@@ -129,7 +129,7 @@
     <h4>Fan control</h4>
     <p><code>lyrad</code> sets the duct and top fans from the hotter of junction and memory temperature every 5&nbsp;s, capped at 55% in quiet hours (23:00&ndash;08:00). At 100&nbsp;&deg;C junction or 90&nbsp;&deg;C memory: fans 100%, power caps to minimum. The BIOS fan curve is the fallback.</p>
     <h4>Slots and storage</h4>
-    <p>Card 1 in slot 1, card 2 in slot 4, both x8 from the CPU, one empty slot between. The 2.5&quot; SSD holds the OS, models and containers.</p>
+    <p>Card 1 in slot 1, card 2 in slot 4, both x8 from the CPU, one empty slot between. Until mid-January only card 1 is in, running the big model for all work. The 2.5&quot; SSD holds the OS, models and containers.</p>
     <h4>Getting in</h4>
     <p>The front power button stays usable. AC power-loss restore is set to Power On, so Lyra also comes back by itself after an outage. Ethernet goes to the rear I/O.</p>
   </div>
@@ -181,13 +181,13 @@
     </div>
     <div class="inner">
       <div class="gpu"><b>GPU 0 &middot; slot 1</b><br><code>:8080</code> main: Gemma 4 26B-A4B</div>
-      <div class="gpu"><b>GPU 1 &middot; slot 4</b><br><code>:8081</code> bulk: Gemma 4 E4B &times;4</div>
+      <div class="gpu"><b>GPU 1 &middot; slot 4 &middot; from mid-Jan</b><br><code>:8081</code> bulk: Gemma 4 E4B &times;4</div>
       <div class="gpu"><b>CPU</b><br><code>:8082</code> Qwen3-Embedding-0.6B</div>
     </div>
   </div>
 </div>
 
-<div class="callout warn"><b>Setup order:</b> board, CPU, cooler and RAM on the box (BIOS update, memtest) &rarr; BIOS with one card &rarr; Ubuntu &rarr; <code>software/deploy/setup-lyra.sh</code> &rarr; one-card thermal test and GPU 0 go/no-go &rarr; card 2 and the duct &rarr; fan control check &rarr; Tailscale &rarr; <code>lyrac</code> on each device &rarr; test from the laptop.</div>
+<div class="callout warn"><b>Setup order:</b> board, CPU, cooler and RAM on the box (BIOS update, memtest) &rarr; BIOS with one card &rarr; Ubuntu &rarr; <code>software/deploy/setup-lyra.sh</code> &rarr; one-card thermal test and GPU 0 go/no-go &rarr; fan control check &rarr; Tailscale &rarr; <code>lyrac</code> on each device &rarr; test from the laptop &rarr; run on one card through winter break &rarr; mid-January: card 2, the split duct and the bulk worker.</div>
 
 <h2>Additional info</h2>
 <ul>
