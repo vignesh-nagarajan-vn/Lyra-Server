@@ -1,6 +1,6 @@
 # Purchases
 
-Every part bought for Lyra. Prices are what was paid, tax included. Spec budget (v4, pre-tax) is $340.24 for two GPUs, $262.25 single-GPU.
+Every part bought for Lyra. Prices are what was paid, tax included. Spec budget (v4, pre-tax) is $350.52 for two GPUs, $272.53 single-GPU.
 
 | Date | Part | Seller | Item | Shipping | Tax | Paid | Notes |
 |---|---|---|---|---|---|---|---|
@@ -9,8 +9,12 @@ Every part bought for Lyra. Prices are what was paid, tax included. Spec budget 
 | 2026-11-20 | ARCTIC P12 Pro PST 5-pack, black | Amazon (sold by ARCTIC Inc) | $18.09 | Free | $1.49 | $19.58 | Arrives Nov 25. Tax split from a mixed order at 8.25%. |
 | 2026-11-20 | Amazon Basics 6 ft C13 power cord | Amazon | $5.55 | Free | $0.46 | $6.01 | Same order as the fans. |
 | 2026-11-21 | Micron 1100 256 GB SATA SSD, used | eBay: alliancecontractinggroup | $15.00 | $5.75 | $1.71 | $22.46 | Offer accepted. No returns. USPS Ground Advantage, arrives Nov 25-Dec 2. |
+| 2026-11-22 | NZXT H5 Flow (2024) case, black, non-RGB fans | Amazon | $59.99 | Free | $4.95 | $64.94 | Arrives Nov 30. Tax split from a mixed order ($7.28) at 8.25%. |
+| 2026-11-22 | Thermalright Assassin X 120 Refined SE CPU cooler | Amazon (sold by Thermalright Direct 2) | $17.90 | Free | $1.48 | $19.38 | Same order as the case. |
+| 2026-11-22 | Cable Matters 3-pack SATA III cable, 90 degree, black, 18 in | Amazon (sold by Cable Matters) | $6.99 | Free | $0.58 | $7.57 | Same order. For the SSD; Krish's board likely has no box or cables. |
+| 2026-11-22 | Scotch 700 electrical tape, 3/4 in x 66 ft | Amazon | $3.28 | Free | $0.27 | $3.55 | Same order. Seals the gaps around the zip-tied card fans. |
 
-**Total paid:** $167.12
+**Total paid:** $262.56
 
 ## Cancelled
 
