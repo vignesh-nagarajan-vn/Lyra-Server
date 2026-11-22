@@ -51,7 +51,7 @@ No router ports are opened. GPU 0's model is chosen on paper and gets a go/no-go
 | Path | What it is |
 |---|---|
 | [software/lyrad](software/lyrad/) | The daemon: MCP server, job queue, sandbox, power/fan control, workflows, bench/eval |
-| [software/lyrac](software/lyrac/) | Claude Code plugin: the MCP connection and a `delegate` skill |
+| [software/lyrac](software/lyrac/) | Claude Code plugin: the MCP connection and a `lyra-delegate` skill |
 | [software/deploy](software/deploy/) | Ubuntu setup script, Docker Compose file for LiteLLM and Open WebUI, sandbox image |
 
 Install the plugin on any device with Tailscale and a Lyra key in `LYRA_API_KEY`:

@@ -32,9 +32,9 @@ def test_skill_names_real_tools():
     from lyrad.auth import StaticAuth
     from lyrad.server import build_mcp
 
-    text = (SW / "lyrac/skills/delegate/SKILL.md").read_text(encoding="utf-8")
+    text = (SW / "lyrac/skills/lyra-delegate/SKILL.md").read_text(encoding="utf-8")
     front = re.match(r"^---\nname: (\S+)\ndescription: (.+?)\n---\n", text, re.S)
-    assert front and front.group(1) == "delegate" and len(front.group(2)) < 1024
+    assert front and front.group(1) == "lyra-delegate" and len(front.group(2)) < 1024
     # build_mcp only reads the Lyra object's config; no tool is called here.
     from types import SimpleNamespace
 

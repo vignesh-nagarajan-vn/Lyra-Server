@@ -36,7 +36,7 @@ software/
   lyrac/                       Claude Code plugin
     .claude-plugin/plugin.json
     .mcp.json                  connection to lyrad, key from LYRA_API_KEY
-    skills/delegate/           when to delegate and how to check results
+    skills/lyra-delegate/      when to delegate and how to check results
   deploy/                      setup-lyra.sh, compose.yaml, sandbox/Dockerfile
 .claude-plugin/marketplace.json   at the repo root, where Claude Code looks for it
 .github/workflows/lyrad.yml       CI for software/, at the root where GitHub looks for it
@@ -156,7 +156,7 @@ Until Lyra exists, every test runs against a mock provider: no model, llama.cpp 
 A Claude Code plugin installed on any device that has Tailscale. Friends install the same plugin with their own key.
 
 - **`.mcp.json`**: registers `lyrad` at `http://lyra:8090/mcp` with `Authorization: Bearer ${LYRA_API_KEY}`.
-- **`delegate` skill**: tells Claude what to send to Lyra and what to keep, and to check Lyra's output before acting on it.
+- **`lyra-delegate` skill**: tells Claude when Lyra is worth it (input already on Lyra or small, mechanical work, no rush), what to keep, and to check Lyra's output before acting on it.
 
 | Send to Lyra | Keep in Claude |
 |---|---|

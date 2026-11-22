@@ -203,7 +203,7 @@ Lyra-Server/
     ├── lyrac/                         Claude Code plugin
     │   ├── .claude-plugin/plugin.json
     │   ├── .mcp.json                  http://lyra:8090/mcp, Bearer ${LYRA_API_KEY}
-    │   └── skills/delegate/SKILL.md
+    │   └── skills/lyra-delegate/SKILL.md
     └── deploy/
         ├── setup-lyra.sh              Ubuntu 24.04 setup by step; executable bit set in git
         ├── compose.yaml               LiteLLM, Postgres, Open WebUI on host network
