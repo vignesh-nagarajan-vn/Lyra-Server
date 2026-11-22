@@ -184,6 +184,10 @@ class PowerController:
             self.errors.append(msg)
 
     def tick(self) -> dict:
+        if not self.gpus:  # amdgpu may come up after lyrad at boot; keep looking
+            self.gpus = find_gpus(self.sysfs, self.power.cards)
+            if self.gpus:
+                self.errors = [e for e in self.errors if e != "no amdgpu cards found"]
         quiet = in_quiet_hours(self.power.quiet_hours, self.clock().time())
         snaps = [g.snapshot() for g in self.gpus]
         junction = max((s["junction_c"] or 0 for s in snaps), default=0)

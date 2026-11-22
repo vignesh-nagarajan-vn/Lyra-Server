@@ -44,12 +44,26 @@ log = logging.getLogger("lyrad.server")
 
 OPEN_PATHS = ("/status", "/status.json", "/healthz")
 
-INSTRUCTIONS = """Lyra is a home AI server with two local models: a main model (GPU 0, one
-request at a time, 32K context) and a bulk model (GPU 1, 4 requests in parallel, 16K each).
+INSTRUCTIONS = """Lyra is a home AI server. {models}
 Use it to offload work, then check what comes back before acting on it. `ask` is synchronous
 for short tasks; `submit` and `map` return a job id to poll with `status` and `result`. Pass a
 `repo` handle instead of pasting files. Ask for a JSON `schema` when you will parse the output.
 """
+
+
+def instructions(cfg: LyraConfig) -> str:
+    """MCP instructions that match the GPU mode, so clients plan around the real capacity."""
+    main = cfg.gpu0
+    if cfg.single:
+        models = (f"It runs one local model (GPU 0, {main.slots} request(s) at a time, "
+                  f"{main.ctx_per_slot // 1024}K context). Bulk work (`map`, fast=true) shares "
+                  "it, so keep `map` jobs small.")
+    else:
+        bulk = cfg.gpu1
+        models = (f"It runs two local models: a main model (GPU 0, {main.slots} request(s) at a "
+                  f"time, {main.ctx_per_slot // 1024}K context) and a bulk model (GPU 1, "
+                  f"{bulk.slots} requests in parallel, {bulk.ctx_per_slot // 1024}K each).")
+    return INSTRUCTIONS.format(models=models)
 
 
 class BearerAuthMiddleware:
@@ -87,7 +101,7 @@ async def _caller(ctx: Context, auth: Auth) -> Caller:
 
 
 def build_mcp(lyra: Lyra, auth: Auth) -> MCPServer:
-    mcp = MCPServer("lyra", instructions=INSTRUCTIONS)
+    mcp = MCPServer("lyra", instructions=instructions(lyra.cfg))
 
     @mcp.tool()
     @expected_errors
@@ -114,7 +128,8 @@ def build_mcp(lyra: Lyra, auth: Auth) -> MCPServer:
     @expected_errors
     async def map(template: str, items: list[Any], ctx: Context,
                   schema: dict[str, Any] | None = None) -> dict:
-        """Run one prompt over many items on the bulk model, 4 at a time. The template must
+        """Run one prompt over many items on the bulk model (the main model with one GPU),
+        as many at a time as it has slots. The template must
         contain {item}. Returns a job id; `result` gives one entry per item, in order."""
         return lyra.map(await _caller(ctx, auth), template, items, schema)
 

@@ -80,11 +80,15 @@ def test_status_page_escapes_and_flags_heat(app_env):
     assert "<td class=hot>97.0 C</td>" in page and "&lt;script&gt;" in page
 
 
-async def test_mcp_roundtrip(app_env):
+@pytest.mark.parametrize("mode", ["dgpu", "sgpu"])
+async def test_mcp_roundtrip(tmp_path, example_cfg, sysfs, mode):
     from mcp.client.session import ClientSession
     from mcp.client.streamable_http import streamable_http_client
 
-    app, lyra, provider = app_env
+    example_cfg.gpus.mode = mode
+    lyra, provider = make_lyra(tmp_path, example_cfg, sysfs)
+    app = build_app(lyra, StaticAuth("vignesh:owner:tok-v,krish:friends:tok-k"), example_cfg,
+                    background=False)
     async with app.router.lifespan_context(app):
         http = httpx2.AsyncClient(transport=httpx2.ASGITransport(app=app),
                                   base_url="http://127.0.0.1:8090",
@@ -93,14 +97,17 @@ async def test_mcp_roundtrip(app_env):
                                                 http_client=http) as streams:
             read, write = streams[0], streams[1]
             async with ClientSession(read, write) as s:
-                await s.initialize()
+                init = await s.initialize()
+                assert ("one local model" in init.instructions) == (mode == "sgpu")
                 names = {t.name for t in (await s.list_tools()).tools}
                 assert names == {"ask", "submit", "map", "status", "result", "cancel", "repo",
                                  "search", "run", "reviews", "health"}
                 r = await s.call_tool("ask", {"prompt": "hi", "fast": True})
                 assert not r.is_error
                 body = r.structured_content or json.loads(r.content[0].text)
-                assert body["model"] == "lyra-bulk"
+                assert body["model"] == ("lyra-main" if mode == "sgpu" else "lyra-bulk")
+                r = await s.call_tool("health", {})
+                assert (r.structured_content or json.loads(r.content[0].text))["gpu_mode"] == mode
                 assert provider.calls[-1]["key"] is None  # static tokens carry no key
                 r = await s.call_tool("run", {"code": "print(1)"})
                 assert r.is_error and "not available" in r.content[0].text
@@ -113,3 +120,13 @@ def test_status_page_sgpu(tmp_path, example_cfg):
     lyra, _ = make_lyra(tmp_path, example_cfg)
     page = render_status(lyra.health())
     assert "sgpu" in page and "main+bulk" in page and "lyra-bulk" not in page
+
+
+def test_mcp_instructions_match_mode(example_cfg):
+    from lyrad.server import instructions
+
+    two = instructions(example_cfg)
+    assert "two local models" in two and "GPU 1, 4 requests" in two
+    example_cfg.gpus.mode = "sgpu"
+    one = instructions(example_cfg)
+    assert "one local model" in one and "GPU 1" not in one

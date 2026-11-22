@@ -144,12 +144,13 @@ step_gen() {
 
 # llama-server units for the current GPU mode, written by `lyrad gen`.
 llama_units() {
+  [[ -f "$ETC/generated/llama-units" ]] || die "no generated configs: run the gen step first"
   tr '\n' ' ' < "$ETC/generated/llama-units"
 }
 
 gpu_mode_hint() {
   local n
-  n=$(grep -lx amdgpu /sys/class/hwmon/*/name 2>/dev/null | wc -l)
+  n=$( (grep -lx amdgpu /sys/class/hwmon/*/name 2>/dev/null || true) | wc -l)
   echo "$n amdgpu card(s) found"
 }
 
@@ -168,6 +169,7 @@ PY
 
 step_services() {
   log "services"
+  llama_units >/dev/null   # stops here if gen has not run
   docker compose --env-file "$ETC/lyra.env" -f "$ETC/compose.yaml" up -d
   local missing
   missing="$(missing_models)"
@@ -213,8 +215,11 @@ Next:
        sudo lyrad --config /etc/lyra/lyra.toml key create openwebui --class friends --rpm 30
      Put the background key in LYRA_BACKGROUND_KEY and Open WebUI's in OPENWEBUI_LITELLM_KEY
      in /etc/lyra/lyra.env, then: sudo software/deploy/setup-lyra.sh services
-  2. Bench and eval GPU 0 (docs/benchmarks.md).
-  3. On each device: set LYRA_API_KEY, then /plugin marketplace add vignesh-nagarajan-vn/Lyra-Server
+  2. Check `/opt/llama.cpp/build/bin/llama-server --list-devices`: the MI25 must be the
+     device in [gpu0] (and [gpu1] with two cards), not the CPU's Intel graphics. Fix the
+     device names in /etc/lyra/lyra.toml if not, then rerun: gen services.
+  3. Bench and eval GPU 0 (docs/benchmarks.md).
+  4. On each device: set LYRA_API_KEY, then /plugin marketplace add vignesh-nagarajan-vn/Lyra-Server
 NEXT
 }
 

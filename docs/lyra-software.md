@@ -121,6 +121,9 @@ The task set covers code review and repo questions (Python, TypeScript, C), draf
 Full example: [software/lyrad/lyra.example.toml](../software/lyrad/lyra.example.toml).
 
 ```toml
+[gpus]
+mode = "auto"     # sgpu with one card, dgpu with two; or force "sgpu" / "dgpu"
+
 [gpu0]
 model = "gemma-4-26B-A4B-it-qat-q4_0.gguf"
 fallback = "gpt-oss-20b-MXFP4.gguf"

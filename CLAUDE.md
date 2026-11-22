@@ -83,6 +83,7 @@ llama.cpp, LiteLLM, Open WebUI and Tailscale stay separate tools that `lyrad` co
 
 - Cooling is the top risk (~280 W from two passive cards at the 140 W cap). Duct divider gives each card its own channel. Targets: junction < 95 C, memory < 85 C.
 - Cards go in slots 1 and 4, the armored x16 slots (x8/x8 from the CPU; confirm in the manual), with one empty slot between. BIOS (MSI), with one card in: update first, Above 4G memory on (Settings > Advanced > PCI Subsystem), Restore after AC Power Loss = Power On, Initiate Graphic Adapter = IGD. Power on via PSU switch or smart plug.
+- Vulkan device names: Mesa also exposes the 6700K's HD 530, so `Vulkan0` may not be the MI25. After the llama step, check `llama-server --list-devices` and set `device` in `[gpu0]`/`[gpu1]` to the MI25(s), then `gen services`. Both modes.
 - Right-angle SATA ports on the board's front edge sit by the card ends and duct. Use a port the duct does not block. Leave the M.2 slot under card 2 empty.
 - 8 GB RAM is tight with Open WebUI, LiteLLM, Postgres, embeddings and the sandbox. Fine to start; 16 GB is the target.
 - Fit: 267 mm card + ~40-45 mm duct + 2x 25 mm fans = ~360 mm of the H5 Flow's 410 mm, so the included front fan still fits. Measure first. PSU at the bottom.

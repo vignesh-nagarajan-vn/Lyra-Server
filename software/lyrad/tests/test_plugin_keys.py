@@ -35,8 +35,13 @@ def test_skill_names_real_tools():
     text = (SW / "lyrac/skills/delegate/SKILL.md").read_text(encoding="utf-8")
     front = re.match(r"^---\nname: (\S+)\ndescription: (.+?)\n---\n", text, re.S)
     assert front and front.group(1) == "delegate" and len(front.group(2)) < 1024
-    # build_mcp only stores the Lyra object; no tool is called here.
-    tools = {t.name for t in asyncio.run(build_mcp(object(), StaticAuth("")).list_tools())}
+    # build_mcp only reads the Lyra object's config; no tool is called here.
+    from types import SimpleNamespace
+
+    from lyrad.config import LyraConfig
+
+    stub = SimpleNamespace(cfg=LyraConfig())
+    tools = {t.name for t in asyncio.run(build_mcp(stub, StaticAuth("")).list_tools())}
     section = text.split("## Tools", 1)[1].split("\n## ", 1)[0]
     mentioned = {n for cell in re.findall(r"^\| (`[^|]+?) \|", section, re.M)
                  for n in re.findall(r"`(\w+)`", cell)}

@@ -79,3 +79,19 @@ def test_bench_gpu1_refused_in_sgpu(example_cfg, sysfs, tmp_path):
     example_cfg.gpus.mode = "sgpu"
     with pytest.raises(ValueError, match="sgpu"):
         run_bench(example_cfg, "gpu1", "bulk", tmp_path, sysfs=str(sysfs))
+
+
+def test_power_finds_cards_that_appear_late(example_cfg, tmp_path):
+    from conftest import make_sysfs
+
+    from lyrad.hw import PowerController
+
+    root = make_sysfs(tmp_path / "sys", gpus=())
+    pc = PowerController(example_cfg.power, example_cfg.fans, root)
+    assert pc.gpus == [] and "no amdgpu cards found" in pc.errors
+    make_sysfs(tmp_path / "late", gpus=("0000:03:00.0",), fan_chip=None)
+    late = tmp_path / "late" / "class" / "hwmon" / "hwmon2"
+    late.rename(root / "class" / "hwmon" / "hwmon2")
+    state = pc.tick()
+    assert len(pc.gpus) == 1 and state["caps_w"] == [140]
+    assert "no amdgpu cards found" not in pc.errors
