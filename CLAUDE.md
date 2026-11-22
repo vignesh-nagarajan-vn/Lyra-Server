@@ -19,17 +19,15 @@ A home AI server that any of Vignesh's devices (and friends) can reach to offloa
 - Most important: runs real models in a split workflow: a main worker and a bulk worker on separate GPUs. Claude (or the gateway) does the routing, so no GPU is spent on a router model.
 - Model choice: the most capable models that fit without a real quality loss (native 4-bit or QAT, no aggressive quants).
 
-## Current spec: v3 (2026-11-20)
+## Current spec: v4 (2026-11-21)
 
-Board and case changed 2026-11-21 (Krish's board is ATX). The table below is current; the v3 PDF is not. Make v4 once the new case is bought.
-
-Full spec: [docs/lyra-spec-v3.pdf](docs/lyra-spec-v3.pdf), built from [docs/lyra-spec-v3.html](docs/lyra-spec-v3.html) (print to PDF with headless Chrome). Prices checked 2026-11-17 to 2026-11-20: eBay live, Amazon through price trackers (camelcamelcamel). Rule: buy from Amazon when it matches or beats eBay and Newegg, then Newegg; prefer new when it costs about the same as used. v3 adds the current software plan and moves the fans, case and cord to Amazon. Old versions go in `docs/archive-specs/`.
+Full spec: [docs/lyra-spec-v4.pdf](docs/lyra-spec-v4.pdf), built from [docs/lyra-spec-v4.html](docs/lyra-spec-v4.html) (print to PDF with headless Edge or Chrome). Prices checked 2026-11-17 to 2026-11-21: eBay live; Amazon and Newegg through PCPartPicker (Amazon blocks automated browsing and camelcamelcamel shows a bot check). Rule: buy from Amazon when it matches or beats eBay and Newegg, then Newegg; prefer new when it costs about the same as used. v4 swaps in Krish's ATX board, the NZXT H5 Flow and a CPU cooler. Old versions go in `docs/archive-specs/`.
 
 | Part | Choice | Price |
 |---|---|---|
 | GPUs | 2x AMD Radeon Instinct MI25 16 GB HBM2 (used, passive) | $149.98 |
 | Board/CPU/RAM | From Krish: MSI Z270 Gaming M5 (ATX, LGA1151, Z270), Core i7-6700K (4C/8T, HD 530 for setup video), 8 GB DDR4 (one G.Skill stick; he may have a second) | $0.00 |
-| CPU cooler | Thermalright Assassin X 120 Refined SE (Amazon B09LHBFPJ6), not bought. Only if Krish has no cooler; the 6700K shipped without one | $17.89 |
+| CPU cooler | Thermalright Assassin X 120 Refined SE (Amazon B09LHBFPJ6), not bought. Needed: the 6700K shipped without one. TF4 paste included, so no separate paste. 148 mm tall, case allows 170 mm | $17.89 |
 | PSU | Corsair TX750M 750 W Gold, used, all cables, 4x 6+2-pin. Bought 2026-11-20 for $35 ($37.89 with tax); check all cables on arrival | $35.00 |
 | Case | NZXT H5 Flow (2024), black, CC-H52FB-01. Amazon $59.99 (same at Newegg and Best Buy, checked 2026-11-21), not bought. ATX, 45 L (430 x 225 x 465 mm), 410 mm GPU, mesh front, bottom PSU, 120 mm front and rear fans included, top 2x 120/140. Replaces the Q300L V3 (mATX only; order cancelled 2026-11-21, not charged) | $59.99 |
 | SSD | Micron 1100 256 GB, used, SMART pass, no returns. Bought 2026-11-21 by $15 offer + $5.75 shipping ($22.46 with tax); run a SMART check on arrival | $20.75 |
@@ -100,7 +98,7 @@ MI25 #1 of 2 bought 2026-11-18 ($81.18 paid, $50 promo confirmed), arriving Nov 
 
 Krish's parts (known 2026-11-21): MSI Z270 Gaming M5, i7-6700K, 8 GB DDR4. They pass every check except form factor: the board is ATX and the Q300L V3 takes mATX only. The Q300L order was cancelled by the seller on 2026-11-21, no charge. Power the board, CPU and RAM on the motherboard box first: BIOS update, memtest.
 
-Still to buy: MI25 #2, ATX case (NZXT H5 Flow), CPU cooler unless Krish has one, duct print. Maybe a second 8 GB DDR4 stick matching his.
+Still to buy: MI25 #2, ATX case (NZXT H5 Flow), CPU cooler, duct print. Maybe a second 8 GB DDR4 stick matching his.
 
 ## Review suggestions (2026-11-17, not yet decided)
 
@@ -110,7 +108,6 @@ Still to buy: MI25 #2, ATX case (NZXT H5 Flow), CPU cooler unless Krish has one,
 ## Open work
 
 - Duct CAD (two-channel, covers both card ends, cards in slots 1 and 4). Design from measured parts, not spec sheets.
-- Spec v4 with the new board, case and schematic once the case is bought.
 - First run on hardware: `software/deploy/setup-lyra.sh`, then bench, eval and fan control on the real cards. None of it has run on Linux or an MI25 yet.
 - Pin the llama.cpp ref and Docker image digests once a build passes the go/no-go.
 - Pick the notes digest source. Add real eval samples to `software/lyrad/src/lyrad/evals/tasks.py`.
@@ -138,13 +135,15 @@ Lyra-Server/
 │   ├── lyra-software.md               lyrad and lyrac design
 │   ├── benchmarks.md                  GPU 0 go/no-go procedure and results
 │   ├── purchases.md                   purchase log and credits
-│   ├── lyra-spec-v3.pdf               current spec: parts, prices, risks, software
-│   ├── lyra-spec-v3.html              source for the v3 PDF
+│   ├── lyra-spec-v4.pdf               current spec: parts, prices, risks, software
+│   ├── lyra-spec-v4.html              source for the v4 PDF
 │   ├── archive-specs/
 │   │   ├── lyra-spec-v1.pdf
-│   │   └── lyra-spec-v2.pdf
+│   │   ├── lyra-spec-v2.pdf
+│   │   └── lyra-spec-v3.pdf
 │   └── images/
-│       ├── lyra-build-schematic.svg   schematic source: to scale, glass side, front on the right
+│       ├── lyra-build-schematic.py    writes the SVG: isometric, 0.9 px/mm, part positions in mm
+│       ├── lyra-build-schematic.svg   schematic: to scale, glass side, front on the right
 │       └── lyra-build-schematic.png   render used in the README and spec page 2
 └── software/
     ├── lyrad/                         Python 3.12 package, uv
@@ -202,4 +201,5 @@ Lyra-Server/
 
 - Tests: `cd software/lyrad && uv sync && uv run pytest`. No GPU, model or Docker needed.
 - On Windows run the CLI as `uv run python -m lyrad.cli`; Application Control blocks the `lyrad.exe` shim.
+- Schematic: `python docs/images/lyra-build-schematic.py docs/images/lyra-build-schematic.svg`, then a 2x Edge screenshot at 1577x860 for the PNG.
 - Specs are named `lyra-spec-vN.pdf` with an `.html` source from v3 on; old PDFs go in `docs/archive-specs/`.

@@ -10,7 +10,7 @@ Lyra is a compact AI server I'm building with my roommate Krish in our dorm in M
 
 ![Lyra build schematic](docs/images/lyra-build-schematic.png)
 
-Two passive AMD Radeon Instinct MI25 cards (16 GB HBM2 each, 32 GB total) sit in an ATX mid-tower (NZXT H5 Flow planned; the schematic still shows the original Cooler Master Q300L V3). A 3D-printed duct with a divider feeds each card its own airflow channel. Full parts list, prices and risks: [Lyra spec v3](docs/lyra-spec-v3.pdf). Earlier versions are in [docs/archive-specs](docs/archive-specs/).
+Two passive AMD Radeon Instinct MI25 cards (16 GB HBM2 each, 32 GB total) sit in an NZXT H5 Flow, an ATX mid-tower with a mesh front. A 3D-printed duct with a divider feeds each card its own airflow channel. Full parts list, prices and risks: [Lyra spec v4](docs/lyra-spec-v4.pdf). Earlier versions are in [docs/archive-specs](docs/archive-specs/).
 
 ## Functionality
 
@@ -68,7 +68,7 @@ Develop `lyrad` with `uv sync` and `uv run pytest` in `software/lyrad/`. Tests n
 | [Lyra software](docs/lyra-software.md) | Design of `lyrad` (server) and `lyrac` (Claude Code plugin) |
 | [Benchmarks](docs/benchmarks.md) | GPU 0 go/no-go procedure and measured results |
 | [Purchases](docs/purchases.md) | Every part bought, with credits |
-| [Spec v3](docs/lyra-spec-v3.pdf) | Current parts list, prices, risks and software plan |
+| [Spec v4](docs/lyra-spec-v4.pdf) | Current parts list, prices, risks and software plan |
 | [Archived specs](docs/archive-specs/) | Earlier spec versions |
 
 ## Repo Roadmap

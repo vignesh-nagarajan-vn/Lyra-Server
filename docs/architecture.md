@@ -1,6 +1,6 @@
 # Lyra architecture
 
-How Lyra's hardware, models and services fit together. Decided 2026-11-20. Hardware and prices are in the [spec](lyra-spec-v3.pdf); the design of Lyra's own software (`lyrad` and `lyrac`) is in [lyra-software.md](lyra-software.md).
+How Lyra's hardware, models and services fit together. Decided 2026-11-20. Hardware and prices are in the [spec](lyra-spec-v4.pdf); the design of Lyra's own software (`lyrad` and `lyrac`) is in [lyra-software.md](lyra-software.md).
 
 ## Goals
 
