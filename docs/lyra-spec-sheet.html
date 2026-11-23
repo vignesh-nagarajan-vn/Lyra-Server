@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lyra spec sheet</title>
+<!-- One-page spec sheet. Render: msedge --headless --no-pdf-header-footer --print-to-pdf=docs/lyra-spec-sheet.pdf docs/lyra-spec-sheet.html -->
+<style>
+  @page { size: letter; margin: 0; }
+  :root {
+    --ink: #1d1f23; --muted: #5d636b; --faint: #8a9098; --line: #e4e2dd; --panel: #fcfcfa;
+    --accent: #2f66d8; --accent-soft: #e9effc; --warn: #d6453a; --warn-soft: #fbeceb; --track: #e9e7e2;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; }
+  body { width: 8.5in; height: 11in; padding: 0.3in 0.32in 0.26in; font: 10px/1.36 "Segoe UI", Arial, sans-serif; color: var(--ink);
+         -webkit-print-color-adjust: exact; print-color-adjust: exact; display: flex; flex-direction: column; gap: 8px; }
+  body > * { flex-shrink: 0; }
+  a { color: inherit; text-decoration: none; }
+  b { font-weight: 700; }
+  code { font: 9px Consolas, monospace; }
+  svg.i { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* header */
+  .hero { position: relative; overflow: hidden; background: #1b1c20; color: #fff; border-radius: 14px; padding: 14px 20px 16px; display: flex; gap: 16px; align-items: center; }
+  .hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--accent); }
+  .hero .ring { position: absolute; right: 190px; top: -70px; width: 260px; height: 260px; border-radius: 50%; border: 26px solid rgba(255,255,255,.035); }
+  .hero .logo { flex: 0 0 74px; height: 74px; display: flex; align-items: center; justify-content: center; }
+  .hero .logo svg { width: 74px; height: 74px; }
+  .hero .mid { flex: 1; position: relative; min-width: 0; }
+  .eyebrow { font-size: 9px; letter-spacing: .14em; font-weight: 600; color: #b9bcc4; }
+  .hero h1 { font-size: 29px; line-height: 1.05; margin: 2px 0 2px; font-weight: 700; letter-spacing: -.01em; }
+  .hero .sub { color: #c9ccd3; font-size: 10.5px; white-space: nowrap; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .chip { border: 1px solid #4a4d55; border-radius: 99px; padding: 2px 9px; font-size: 9.5px; color: #e7e8ec; }
+  .chip.key { border-color: #6f97ea; }
+  .hero .price { text-align: right; position: relative; }
+  .price .big { font-size: 40px; font-weight: 700; line-height: 1; letter-spacing: -.02em; }
+  .price .small { color: #c9ccd3; font-size: 10px; margin: 3px 0 8px; }
+  .badge { display: inline-block; background: var(--accent); color: #fff; font-weight: 700; font-size: 10px; border-radius: 99px; padding: 4px 11px; }
+
+  /* panels */
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 13px 11px; }
+  .ph { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .ph h2 { margin: 0; font-size: 10.5px; letter-spacing: .1em; font-weight: 700; display: flex; align-items: center; gap: 7px; }
+  .ph h2::before { content: ""; width: 3px; height: 12px; border-radius: 2px; background: var(--accent); }
+  .ph .note { color: var(--muted); font-size: 9.5px; }
+
+  /* hardware tiles */
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+  .tile { background: #fff; border: 1px solid var(--line); border-radius: 9px; padding: 7px 9px 8px; }
+  .tile.key { border-top: 3px solid var(--accent); }
+  .tile .k { display: flex; align-items: center; gap: 7px; font-size: 8.5px; font-weight: 700; letter-spacing: .1em; color: var(--muted); }
+  .ic { width: 24px; height: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center; background: #f1f0ec; color: #4b5058; }
+  .key .ic { background: var(--accent-soft); color: var(--accent); }
+  .tile .v { font-size: 12.5px; font-weight: 700; margin: 5px 0 2px; }
+  .tile .d { font-size: 9.3px; color: #464b52; line-height: 1.33; }
+
+  /* two-up */
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .sw { display: grid; grid-template-columns: 66px 1fr; }
+  .sw > div { padding: 3.5px 0; border-top: 1px solid var(--line); font-size: 9.6px; white-space: nowrap; }
+  .sw > div:nth-child(-n+2) { border-top: 0; padding-top: 0; }
+  .sw .l { font-size: 8.5px; font-weight: 700; letter-spacing: .08em; color: var(--muted); padding-top: 4.5px; }
+  .sw > div.l:first-child { padding-top: 1px; }
+
+  .meter { margin-bottom: 9px; }
+  .meter:last-child { margin-bottom: 0; }
+  .meter .top { display: flex; justify-content: space-between; align-items: center; font-size: 10px; }
+  .meter .top b { font-size: 10.5px; }
+  .track { height: 9px; background: var(--track); border-radius: 99px; margin: 4px 0 3px; overflow: hidden; }
+  .fill { height: 100%; border-radius: 99px; background: var(--accent); }
+  .fill.warn { background: var(--warn); }
+  .meter .why { font-size: 9px; color: var(--muted); }
+  .pill { display: inline-block; background: #1d1f23; color: #fff; border-radius: 99px; font-size: 8.5px; font-weight: 700; padding: 1px 7px; margin-left: 5px; vertical-align: 1px; }
+
+  /* workloads */
+  .wl { display: grid; grid-template-columns: 186px 122px 1fr; gap: 10px; align-items: center; padding: 5px 0; border-top: 1px solid var(--line); }
+  .wl:first-of-type { border-top: 0; padding-top: 0; }
+  .wl .name { display: flex; gap: 8px; align-items: center; }
+  .wl .name .ic { flex: 0 0 26px; height: 26px; }
+  .wl .name .t { font-size: 11.5px; font-weight: 700; line-height: 1.15; }
+  .wl .name .s { font-size: 9px; color: var(--muted); }
+  .sq { display: flex; gap: 2px; margin-bottom: 2px; }
+  .sq i { width: 10px; height: 10px; border-radius: 2px; background: var(--track); }
+  .sq i.on { background: var(--accent); }
+  .sq.low i.on { background: var(--warn); }
+  .score { font-size: 9.5px; color: var(--muted); }
+  .score b { font-size: 12px; color: var(--ink); margin-right: 4px; }
+  .wl .txt { font-size: 9.6px; color: #34383e; line-height: 1.38; }
+
+  /* callouts */
+  .three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 9px; }
+  .call { display: flex; gap: 9px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .call .num { flex: 0 0 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 11px; }
+  .call .num.info { background: #1d1f23; font-family: Georgia, serif; font-style: italic; }
+  .call h3 { margin: 0 0 2px; font-size: 11.5px; line-height: 1.25; }
+  .call .tag { display: inline-block; font-size: 9px; font-weight: 700; color: var(--accent); background: var(--accent-soft); border-radius: 99px; padding: 1px 8px; margin-bottom: 4px; }
+  .call p { margin: 0; font-size: 9.4px; color: #34383e; line-height: 1.4; }
+
+  footer { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 14px; border-top: 1px solid var(--line); padding-top: 6px; font-size: 8.8px; color: var(--muted); }
+  footer b { color: var(--ink); }
+  footer a { color: var(--accent); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="ring"></div>
+  <div class="logo">
+    <svg viewBox="0 0 84 84" fill="none">
+      <rect x="22" y="10" width="40" height="64" rx="5" fill="#2a2c32" stroke="#6b6f78" stroke-width="2"/>
+      <path d="M28 20h28M28 25h28M28 30h28M28 35h28" stroke="#4a4d55" stroke-width="2" stroke-linecap="round"/>
+      <rect x="27" y="47" width="30" height="9" rx="2" fill="#22304a" stroke="#6f97ea" stroke-width="1.6"/>
+      <circle cx="56" cy="66" r="2" fill="#6f97ea"/>
+      <path d="M64 6l2.2 5.3 5.6.5-4.3 3.6 1.4 5.5L64 18l-4.9 2.9 1.4-5.5-4.3-3.6 5.6-.5z" fill="#fff"/>
+      <circle cx="74" cy="26" r="1.6" fill="#a9c1f3"/><circle cx="70" cy="34" r="1.3" fill="#a9c1f3"/>
+      <path d="M64 13l10 13-4 8" stroke="#a9c1f3" stroke-width=".9" opacity=".7"/>
+    </svg>
+  </div>
+  <div class="mid">
+    <div class="eyebrow">MY AI SERVER &middot; SPEC SHEET</div>
+    <h1>Lyra</h1>
+    <div class="sub">Named for Vega, the brightest star in Lyra. The MI25 runs AMD&rsquo;s Vega 10 chip.</div>
+    <div class="chips">
+      <span class="chip key">MI25 &middot; 16 GB HBM2</span>
+      <span class="chip">Core i7-6700K</span>
+      <span class="chip">8 GB DDR4</span>
+      <span class="chip">256 GB SSD</span>
+      <span class="chip">Ubuntu Server 24.04</span>
+    </div>
+  </div>
+  <div class="price">
+    <div class="big">$262.56</div>
+    <div class="small">Includes supplies and tax/shipping</div>
+    <span class="badge">$237 under the $500 budget</span>
+  </div>
+</header>
+
+<section class="panel">
+  <div class="ph"><h2>HARDWARE</h2><span class="note">One MI25 now, a second in mid-January</span></div>
+  <div class="grid">
+    <div class="tile key"><div class="k"><span class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="11" rx="2"/><circle cx="9" cy="11.5" r="3"/><path d="M15 9.5h4M15 13.5h4M5 17v2"/></svg></span>AI COMPUTE</div>
+      <div class="v">Radeon Instinct MI25</div><div class="d">16 GB HBM2 at 484 GB/s, Vega 10. Passive, capped at 140 W of its 300 W</div></div>
+    <div class="tile"><div class="k"><span class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></span>PROCESSOR</div>
+      <div class="v">Core i7-6700K</div><div class="d">4 cores / 8 threads for the services and search. HD 530 iGPU for setup</div></div>
+    <div class="tile"><div class="k"><span class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="9" rx="1"/><path d="M6 10v3M10 10v3M14 10v3M18 10v3M4 16v2M20 16v2"/></svg></span>MEMORY</div>
+      <div class="v">8 GB DDR4</div><div class="d">One stick for now. A second in January makes 16 GB, dual channel</div></div>
+    <div class="tile"><div class="k"><span class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15h6"/><circle cx="17" cy="15" r="1"/></svg></span>STORAGE</div>
+      <div class="v">256 GB SATA SSD</div><div class="d">Micron 1100. The OS plus ~37 GB of models and containers</div></div>
+    <div class="tile"><div class="k"><span class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="6" y="6" width="6" height="6"/><path d="M15 7h3M15 10h3M6 15h12M6 18h12"/></svg></span>MOTHERBOARD</div>
+      <div class="v">MSI Z270 Gaming M5</div><div class="d">ATX. Two armored x16 slots (x8/x8) with a gap, one per card</div></div>
+    <div class="tile"><div class="k"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span>POWER</div>
+      <div class="v">750 W 80+ Gold</div><div class="d">Corsair TX750M. ~200 W under load now, room for card 2</div></div>
+    <div class="tile"><div class="k"><span class="ic"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.5"/><path d="M12 10.5c0-3 1-5 3-5s2 3-1.5 5.5M13.5 12c3 0 5 1 5 3s-3 2-5.5-1.5M12 13.5c0 3-1 5-3 5s-2-3 1.5-5.5M10.5 12c-3 0-5-1-5-3s3-2 5.5 1.5"/></svg></span>CASE &amp; COOLING</div>
+      <div class="v">NZXT H5 Flow, 6 fans</div><div class="d">Mesh front, 45 L. Two fans push air through the card, two exhaust up top</div></div>
+    <div class="tile"><div class="k"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/></svg></span>NETWORK</div>
+      <div class="v">Gigabit Ethernet</div><div class="d">Wired on the board. Reached from anywhere over Tailscale</div></div>
+  </div>
+</section>
+
+<div class="two">
+  <section class="panel">
+    <div class="ph"><h2>SOFTWARE</h2><span class="note">All free and open source</span></div>
+    <div class="sw">
+      <div class="l">OS</div><div>Ubuntu Server 24.04, in-kernel amdgpu + Mesa Vulkan</div>
+      <div class="l">INFERENCE</div><div>llama.cpp on Vulkan, one server per GPU</div>
+      <div class="l">MODELS</div><div>Gemma 4 26B-A4B (4-bit QAT), fallback GPT-OSS-20B</div>
+      <div class="l">SEARCH</div><div>Qwen3-Embedding-0.6B on the CPU</div>
+      <div class="l">ACCESS</div><div>Tailscale only: LiteLLM API keys, Open WebUI, MCP</div>
+      <div class="l">SERVER</div><div><code>lyrad</code>: job queue, power cap, fan curves, quiet hours</div>
+      <div class="l">CLIENT</div><div><code>lyrac</code>: Claude Code plugin for any device</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="ph"><h2>FIT AND HEADROOM</h2><span class="note">Planned, before first boot</span></div>
+    <div class="meter">
+      <div class="top"><b>GPU memory</b><span>14.4 / 16 GB</span></div>
+      <div class="track"><div class="fill" style="width:90%"></div></div>
+      <div class="why">Gemma 4 26B-A4B at native 4-bit (QAT), with 32K of context.</div>
+    </div>
+    <div class="meter">
+      <div class="top"><b>GPU power cap</b><span>140 / 300 W</span></div>
+      <div class="track"><div class="fill" style="width:47%"></div></div>
+      <div class="why">Set low on purpose for heat and noise. 110 W in quiet hours.</div>
+    </div>
+    <div class="meter">
+      <div class="top"><b>System RAM <span class="pill">&#9888; Tight</span></b><span>~7.5 / 8 GB</span></div>
+      <div class="track"><div class="fill warn" style="width:94%"></div></div>
+      <div class="why">Chat UI, API gateway, database, search and sandbox share it.</div>
+    </div>
+  </section>
+</div>
+
+<section class="panel">
+  <div class="ph"><h2>WHAT IT'S FOR</h2><span class="note">Score out of 10 &middot; estimates, one card</span></div>
+
+  <div class="wl">
+    <div class="name"><span class="ic"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><div class="t">Always-on workflows</div><div class="s">Repo watcher, notes digest</div></div></div>
+    <div><div class="sq"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div><div class="score"><b>8</b>Very good</div></div>
+    <div class="txt">Runs <b>24/7 at the lowest priority</b>, where speed barely matters. Code reviews and a searchable notes index are waiting when you check in.</div>
+  </div>
+
+  <div class="wl">
+    <div class="name"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg></span><div><div class="t">Claude Code delegation</div><div class="s"><code>lyrac</code> plugin, MCP tools</div></div></div>
+    <div><div class="sq"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div><div class="score"><b>7</b>Good</div></div>
+    <div class="txt">Claude hands off <b>long jobs, bulk prompts and repo reads</b> and checks the results. Fewer paid tokens, but hard reasoning still stays with Claude.</div>
+  </div>
+
+  <div class="wl">
+    <div class="name"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></span><div><div class="t">Private chat</div><div class="s">Open WebUI on any device</div></div></div>
+    <div><div class="sq"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div><div class="score"><b>7</b>Good</div></div>
+    <div class="txt">Over <b>Tailscale</b> from a phone or laptop, with no open router ports. The main model answers <b>one request at a time</b>, so friends queue behind you.</div>
+  </div>
+
+  <div class="wl">
+    <div class="name"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="m12 3 2.5 6 6.5.5-5 4 1.5 6.5L12 16.5 6.5 20 8 13.5l-5-4 6.5-.5z"/></svg></span><div><div class="t">Main model</div><div class="s">Gemma 4 26B or GPT-OSS-20B</div></div></div>
+    <div><div class="sq"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div><div class="score"><b>7</b>Good</div></div>
+    <div class="txt"><b>16 GB of HBM2</b> fits a 26B model at native 4-bit. Gemma must beat GPT-OSS-20B on a speed and quality test; GPT-OSS hits ~70 tok/s on an MI25 at 220 W.</div>
+  </div>
+
+  <div class="wl">
+    <div class="name"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg></span><div><div class="t">Bulk and batch jobs</div><div class="s">One prompt, hundreds of items</div></div></div>
+    <div><div class="sq"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></div><div class="score"><b>6</b>Fair</div></div>
+    <div class="txt">With one card, bulk work <b>shares the main model</b> and waits behind your requests. Card 2 gives it its own GPU and a small, fast model.</div>
+  </div>
+
+  <div class="wl">
+    <div class="name"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg></span><div><div class="t">Code sandbox</div><div class="s">Python on datasets, CPU only</div></div></div>
+    <div><div class="sq low"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div><div class="score"><b>5</b>Limited</div></div>
+    <div class="txt">pandas, scikit-learn and more in a <b>no-network Docker sandbox</b> on 4 cores. It gets about 2 GB of RAM now, ~8 GB after the January stick.</div>
+  </div>
+
+  <div class="wl">
+    <div class="name"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M9 2h6M10 2v6L4 19a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3L14 8V2"/></svg></span><div><div class="t">Training &amp; fine-tuning</div><div class="s">PyTorch on the GPU, LoRA</div></div></div>
+    <div><div class="sq low"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="score"><b>2</b><span class="pill" style="margin-left:0">&#9888; Not a fit</span></div></div>
+    <div class="txt"><b>AMD's ROCm dropped the MI25</b>, so no PyTorch on the GPU or fine-tuning. Only tiny CPU experiments run, in the sandbox. Lyra is built to run models.</div>
+  </div>
+</section>
+
+<div class="three">
+  <div class="call"><div class="num">1</div><div>
+    <h3>Add MI25 #2 and the printed duct</h3>
+    <span class="tag">~$85 incl. tax &middot; mid-January</span>
+    <p>Goes in slot 4 behind a <b>two-channel duct</b> and runs its own <b>bulk worker</b> (Gemma 4 E4B), so batch jobs stop waiting.</p>
+  </div></div>
+  <div class="call"><div class="num">2</div><div>
+    <h3>Add a second 8 GB stick</h3>
+    <span class="tag">~$33 incl. tax &middot; mid-January</span>
+    <p>G.Skill Ripjaws V DDR4-2400. <b>16 GB in dual channel</b> clears the tight RAM and gives the sandbox room.</p>
+  </div></div>
+  <div class="call"><div class="num info">i</div><div>
+    <h3>The 140 W cap is on purpose</h3>
+    <span class="tag">47% of the card's rating</span>
+    <p>Keeps a passive card cool and the fans at <b>a hum in a shared room</b>, for a modest cost in speed.</p>
+  </div></div>
+</div>
+
+<footer>
+  <span><b>Updated November 23, 2026</b></span>
+  <span>Code and full specs: <a href="https://github.com/vignesh-nagarajan-vn/Lyra-Server">github.com/vignesh-nagarajan-vn/Lyra-Server</a></span>
+  <span>Not yet run on hardware. Scores and speeds are estimates.</span>
+</footer>
+
+</body>
+</html>

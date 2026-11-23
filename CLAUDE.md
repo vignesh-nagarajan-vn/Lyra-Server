@@ -146,6 +146,8 @@ Lyra-Server/
 │   ├── lyra-spec-v4.html              source for the v4 PDF
 │   ├── lyra-spec-v4-single.pdf        single-GPU starting build
 │   ├── lyra-spec-v4-single.html       source for the v4-single PDF
+│   ├── lyra-spec-sheet.pdf            one-page public spec sheet (no personal info)
+│   ├── lyra-spec-sheet.html           source for the spec sheet PDF
 │   ├── archive-specs/
 │   │   ├── lyra-spec-v1.pdf
 │   │   ├── lyra-spec-v2.pdf
