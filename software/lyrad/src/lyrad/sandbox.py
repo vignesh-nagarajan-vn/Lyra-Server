@@ -2,7 +2,8 @@
 
 Lyra uses rootless Docker, so root inside the container maps to the unprivileged `lyra` user
 on the host. On top of that: no network, no capabilities, no new privileges, read-only root,
-CPU, memory, process and time limits. Only the run's own folder is writable.
+CPU, memory, process and time limits. --memory-swap equals --memory, so a run never
+swaps: it is killed at its limit instead. Only the run's own folder is writable.
 """
 
 from __future__ import annotations
@@ -57,9 +58,11 @@ async def _exec(argv: list[str], timeout: int, cwd: Path | None = None,
 
 
 class DockerRunner:
-    def __init__(self, cfg: SandboxCfg, datasets_dir: str | None = None):
+    def __init__(self, cfg: SandboxCfg, datasets_dir: str | None = None,
+                 meminfo: str | Path = "/proc/meminfo"):
         self.cfg = cfg
         self.datasets_dir = datasets_dir
+        self.memory = cfg.memory_limit(meminfo)
 
     def args(self, name: str, work: Path, argv: list[str], repo: Path | None) -> list[str]:
         c = self.cfg
@@ -67,7 +70,7 @@ class DockerRunner:
              "--network", "none", "--cap-drop", "ALL",
              "--security-opt", "no-new-privileges",
              "--read-only", "--tmpfs", "/tmp:rw,size=512m",
-             "--cpus", str(c.cpus), "--memory", c.memory, "--memory-swap", c.memory,
+             "--cpus", str(c.cpus), "--memory", self.memory, "--memory-swap", self.memory,
              "--pids-limit", str(c.pids),
              "-e", "HOME=/tmp", "-e", "MPLCONFIGDIR=/tmp", "-e", "PYTHONUNBUFFERED=1",
              "-v", f"{work}:/work:rw", "-w", "/work"]

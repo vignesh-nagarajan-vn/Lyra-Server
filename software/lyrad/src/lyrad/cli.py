@@ -9,7 +9,7 @@ import os
 import sys
 from pathlib import Path
 
-from .config import load_config
+from .config import load_config, total_ram_mib
 
 DEFAULT_CONFIG = "/etc/lyra/lyra.toml"
 
@@ -27,6 +27,10 @@ def cmd_check(args: argparse.Namespace) -> int:
               f"{s.slots} slot(s) x {s.ctx_per_slot} tokens")
     print(f"power: {cfg.power.cap_watts} W, quiet {cfg.power.quiet_hours} at "
           f"{cfg.power.quiet_cap_watts} W; fans {'on' if cfg.fans.enabled else 'BIOS'}")
+    ram = total_ram_mib()
+    print(f"sandbox: {cfg.sandbox.memory_limit()} memory"
+          + (f" of {ram / 1024:.1f} GiB RAM" if ram else "")
+          + (" (auto)" if cfg.sandbox.memory == "auto" else ""))
     print("config OK")
     return 0
 

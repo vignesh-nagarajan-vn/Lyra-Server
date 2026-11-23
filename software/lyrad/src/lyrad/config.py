@@ -10,6 +10,9 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, field_validator, model_validator
 
 QUIET_RE = re.compile(r"^([01]\d|2[0-3]):([0-5]\d)-([01]\d|2[0-3]):([0-5]\d)$")
+DOCKER_MEM_RE = re.compile(r"^[1-9]\d*[kmg]$")
+SANDBOX_RESERVE_MIB = 5632   # OS, Docker services, lyrad and the embedding server (~5.5 GiB)
+SANDBOX_MIN_MIB = 1024
 
 
 class Strict(BaseModel):
@@ -146,11 +149,40 @@ class SandboxCfg(Strict):
     docker: str = "docker"
     image: str = "lyra-sandbox:latest"
     cpus: float = 4.0
-    memory: str = "6g"
+    memory: str = "auto"   # "auto" sizes it from total RAM; or a Docker size like "6g"
     pids: int = 256
     timeout_seconds: int = 300
     max_output_bytes: int = 256_000
     allowed_classes: list[str] = Field(default_factory=lambda: ["owner"])
+
+    @field_validator("memory")
+    @classmethod
+    def _memory(cls, v: str) -> str:
+        if v != "auto" and not DOCKER_MEM_RE.match(v):
+            raise ValueError(f'sandbox memory must be "auto" or a size like "6g" or "512m", '
+                             f"not {v!r}")
+        return v
+
+    def memory_limit(self, meminfo: str | Path = "/proc/meminfo") -> str:
+        """The Docker --memory value. Auto: half of RAM, but always leave SANDBOX_RESERVE_MIB
+        for everything else, never under SANDBOX_MIN_MIB. 8 GB gives ~2 GiB, 16 GB ~7.75 GiB."""
+        if self.memory != "auto":
+            return self.memory
+        total = total_ram_mib(meminfo)
+        if total is None:
+            return f"{SANDBOX_MIN_MIB}m"
+        mib = max(SANDBOX_MIN_MIB, min(total // 2, total - SANDBOX_RESERVE_MIB))
+        return f"{mib // 256 * 256}m"
+
+
+def total_ram_mib(meminfo: str | Path = "/proc/meminfo") -> int | None:
+    """MemTotal from /proc/meminfo in MiB, or None where there is no such file."""
+    try:
+        text = Path(meminfo).read_text()
+    except OSError:
+        return None
+    m = re.search(r"^MemTotal:\s+(\d+) kB", text, re.M)
+    return int(m.group(1)) // 1024 if m else None
 
 
 class JobsCfg(Strict):

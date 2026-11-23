@@ -74,7 +74,7 @@ quiet_max_duty = 55
 [sandbox]
 image = "lyra-sandbox:latest"
 cpus = 4.0
-memory = "6g"
+memory = "auto"       # half of RAM, leaving ~5.5 GiB for the rest: ~2 GiB on 8 GB, ~7.75 on 16 GB
 timeout_seconds = 300
 allowed_classes = ["owner"]
 

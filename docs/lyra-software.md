@@ -83,7 +83,7 @@ Streamable HTTP at `/mcp` on `:8090`, bound to localhost and published on the ta
 
 ### Sandbox (`run`)
 
-Each run is a fresh Docker container: no network, all capabilities dropped, no new privileges, read-only root filesystem, CPU, memory, process and time limits. Code runs as root inside the container, which rootless Docker maps to the unprivileged `lyra` user on the host; only `/work` and a 512 MB `/tmp` are writable. The job's scratch folder is mounted at `/work`; a repo handle is mounted read-only at `/repo`; the datasets folder on Lyra is mounted read-only at `/data`. The image has Python with numpy, pandas, scipy, scikit-learn, matplotlib and CPU PyTorch. Datasets reach Lyra by copying them into the datasets folder (scp or Taildrop).
+Each run is a fresh Docker container: no network, all capabilities dropped, no new privileges, read-only root filesystem, CPU, memory, process and time limits. The memory limit defaults to `auto`: half of RAM, but always leaving 5.5 GiB for the OS and services (~2 GiB on 8 GB, ~7.75 GiB on 16 GB), and the container never swaps. Code runs as root inside the container, which rootless Docker maps to the unprivileged `lyra` user on the host; only `/work` and a 512 MB `/tmp` are writable. The job's scratch folder is mounted at `/work`; a repo handle is mounted read-only at `/repo`; the datasets folder on Lyra is mounted read-only at `/data`. The image has Python with numpy, pandas, scipy, scikit-learn, matplotlib and CPU PyTorch. Datasets reach Lyra by copying them into the datasets folder (scp or Taildrop).
 
 ### Workflows (24/7, background class)
 

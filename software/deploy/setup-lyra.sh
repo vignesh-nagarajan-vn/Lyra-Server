@@ -10,7 +10,7 @@ SW="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"   # the repo's software/ f
 LLAMA_CPP_REF="${LLAMA_CPP_REF:-master}"   # pin a tag once the go/no-go build is known good
 ETC=/etc/lyra
 OPT=/opt/lyra
-STEPS_ALL=(packages user dirs llama lyrad config hwaccess docker sandbox gen services tailscale check)
+STEPS_ALL=(packages swap user dirs llama lyrad config hwaccess docker sandbox gen services tailscale check)
 
 log() { printf '\n== %s\n' "$*"; }
 die() { printf 'error: %s\n' "$*" >&2; exit 1; }
@@ -36,6 +36,27 @@ https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_C
     apt-get install -y docker-ce docker-ce-cli containerd.io docker-compose-plugin \
       docker-ce-rootless-extras
   fi
+}
+
+step_swap() {
+  log "swap"
+  # A safety net for RAM spikes (8 GB is tight): services slow down instead of being killed.
+  # The sandbox never swaps (--memory-swap equals --memory). Low swappiness keeps the model
+  # servers and services in RAM until memory actually runs short.
+  local have_kib want_kib=$((4 * 1024 * 1024))
+  have_kib=$(awk '/^SwapTotal:/ {print $2}' /proc/meminfo)
+  if (( have_kib >= want_kib )); then
+    echo "swap already $((have_kib / 1024)) MiB"
+  elif [[ ! -f /swapfile ]]; then
+    fallocate -l "$((want_kib - have_kib))K" /swapfile
+    chmod 600 /swapfile
+    mkswap /swapfile
+    swapon /swapfile
+    grep -q '^/swapfile ' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
+  fi
+  echo 'vm.swappiness = 10' > /etc/sysctl.d/99-lyra-swap.conf
+  sysctl -q -p /etc/sysctl.d/99-lyra-swap.conf
+  swapon --show
 }
 
 step_user() {

@@ -85,7 +85,7 @@ llama.cpp, LiteLLM, Open WebUI and Tailscale stay separate tools that `lyrad` co
 - Cards go in slots 1 and 4, the armored x16 slots (x8/x8 from the CPU; confirm in the manual), with one empty slot between. BIOS (MSI), with one card in: update first, Above 4G memory on (Settings > Advanced > PCI Subsystem), Restore after AC Power Loss = Power On, Initiate Graphic Adapter = IGD. Power on via PSU switch or smart plug.
 - Vulkan device names: Mesa also exposes the 6700K's HD 530, so `Vulkan0` may not be the MI25. After the llama step, check `llama-server --list-devices` and set `device` in `[gpu0]`/`[gpu1]` to the MI25(s), then `gen services`. Both modes.
 - Right-angle SATA ports on the board's front edge sit by the card ends and duct. Use a port the duct does not block. Leave the M.2 slot under card 2 empty.
-- 8 GB RAM is tight with Open WebUI, LiteLLM, Postgres, embeddings and the sandbox. Fine to start; 16 GB is the target.
+- 8 GB RAM is tight with Open WebUI, LiteLLM, Postgres, embeddings and the sandbox. Fine to start; 16 GB is the target. Sandbox memory `auto` (default) is half of RAM but leaves 5.5 GiB for the rest (~2 GiB on 8 GB, ~7.75 on 16 GB). `setup-lyra.sh swap` makes sure there is 4 GiB of swap, with swappiness 10.
 - Fit: 267 mm card + ~40-45 mm duct + 2x 25 mm fans = ~360 mm of the H5 Flow's 410 mm, so the included front fan still fits. Measure first. PSU at the bottom.
 - Load ~350-400 W at the 140 W cap (~200 W with one card). Measure idle draw; old AMD cards may idle high.
 - Winter break: Lyra runs unattended for weeks. Check that dorm power and Ethernet stay on over break, and keep remote access (Tailscale, SSH) and a smart plug for a remote power cycle.

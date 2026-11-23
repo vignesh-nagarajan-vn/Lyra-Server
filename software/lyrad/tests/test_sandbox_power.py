@@ -3,20 +3,30 @@ from pathlib import Path
 
 import pytest
 from conftest import set_temp
+from pydantic import ValidationError
 
+from lyrad.config import SandboxCfg
 from lyrad.hw import PowerController, in_quiet_hours, interp
 from lyrad.sandbox import DockerRunner, LocalRunner, Sandbox
 
 pytestmark = pytest.mark.anyio
 
 
+def meminfo(tmp_path, kib):
+    p = tmp_path / "meminfo"
+    p.write_text(f"MemTotal:       {kib} kB\nMemFree:         123456 kB\n")
+    return p
+
+
 def test_docker_args_are_locked_down(example_cfg, tmp_path):
     (tmp_path / "data").mkdir()
-    r = DockerRunner(example_cfg.sandbox, str(tmp_path / "data"))
+    r = DockerRunner(example_cfg.sandbox, str(tmp_path / "data"),
+                     meminfo=meminfo(tmp_path, 7_990_000))
     a = r.args("lyra-run-x", Path("/w"), ["python", "main.py"], Path("/r"))
     s = " ".join(a)
     for flag in ("--network none", "--cap-drop ALL", "--security-opt no-new-privileges",
-                 "--read-only", "--pids-limit 256", "--memory 6g", "--rm"):
+                 "--read-only", "--pids-limit 256", "--memory 2048m",
+                 "--memory-swap 2048m", "--rm"):
         assert flag in s
     assert f"{Path('/r')}:/repo:ro" in a and f"{tmp_path / 'data'}:/data:ro" in a
     assert a[-3:] == ["lyra-sandbox:latest", "python", "main.py"]
@@ -99,3 +109,21 @@ async def test_power_run_restores_fans(example_cfg, sysfs):
     t.cancel()
     await asyncio.gather(t, return_exceptions=True)
     assert (sysfs / "class" / "hwmon" / "hwmon1" / "pwm2_enable").read_text() == "2"
+
+
+@pytest.mark.parametrize("kib, want", [
+    (7_990_000, "2048m"),     # 8 GB stick: total minus the 5.5 GiB reserve
+    (16_300_000, "7936m"),    # 16 GB: half of RAM
+    (32_800_000, "15872m"),   # 32 GB: half of RAM
+    (4_000_000, "1024m"),     # tiny box: the floor
+])
+def test_sandbox_memory_auto_follows_ram(kib, want, tmp_path):
+    assert SandboxCfg().memory_limit(meminfo(tmp_path, kib)) == want
+
+
+def test_sandbox_memory_fixed_and_fallback(tmp_path):
+    assert SandboxCfg(memory="6g").memory_limit(meminfo(tmp_path, 7_990_000)) == "6g"
+    assert SandboxCfg().memory_limit(tmp_path / "missing") == "1024m"
+    for bad in ("6", "6gb", "0g", "lots"):
+        with pytest.raises(ValidationError):
+            SandboxCfg(memory=bad)
