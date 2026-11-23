@@ -88,7 +88,7 @@ llama.cpp, LiteLLM, Open WebUI and Tailscale stay separate tools that `lyrad` co
 - 8 GB RAM is tight with Open WebUI, LiteLLM, Postgres, embeddings and the sandbox. Fine to start; 16 GB is the target. Sandbox memory `auto` (default) is half of RAM but leaves 5.5 GiB for the rest (~2 GiB on 8 GB, ~7.75 on 16 GB). `setup-lyra.sh swap` makes sure there is 4 GiB of swap, with swappiness 10.
 - Fit: 267 mm card + ~40-45 mm duct + 2x 25 mm fans = ~360 mm of the H5 Flow's 410 mm, so the included front fan still fits. Measure first. PSU at the bottom.
 - Load ~350-400 W at the 140 W cap (~200 W with one card). Measure idle draw; old AMD cards may idle high.
-- Winter break: Lyra runs unattended for weeks. Check that dorm power and Ethernet stay on over break, and keep remote access (Tailscale, SSH) and a smart plug for a remote power cycle.
+- Winter break: Lyra runs unattended for weeks. Check that dorm power and Ethernet stay on over break, and keep remote access (Tailscale, SSH). `setup-lyra.sh watchdog` turns on a hardware watchdog (iTCO, else the Nuvoton chip) so a kernel or systemd freeze reboots Lyra by itself. It does not catch a GPU hang with Linux still up; a smart plug would (optional, not bought).
 
 ## Setup order
 
@@ -104,7 +104,7 @@ MI25 #1 of 2 bought 2026-11-18 ($81.18 paid, $50 promo confirmed), arriving Nov 
 
 Krish's parts (known 2026-11-21): MSI Z270 Gaming M5, i7-6700K, 8 GB DDR4. They pass every check except form factor: the board is ATX and the Q300L V3 takes mATX only. The Q300L order was cancelled by the seller on 2026-11-21, no charge. Power the board, CPU and RAM on the motherboard box first: BIOS update, memtest.
 
-The one-card build has every part. Optional: a second 8 GB DDR4 stick unless Krish has one, and more zip ties if the case's are too short for the card fans. Borrow for setup: screwdriver, monitor and cable, USB keyboard, 8 GB+ USB stick. Before winter break: a smart plug. Duct print comes with card 2. MI25 #2: mid-January 2027, after the one-card build runs well over winter break.
+The one-card build has every part. Optional: a second 8 GB DDR4 stick unless Krish has one, and more zip ties if the case's are too short for the card fans. Borrow for setup: screwdriver, monitor and cable, USB keyboard, 8 GB+ USB stick. Smart plug: optional (2026-11-22), the hardware watchdog covers freezes. Duct print comes with card 2. MI25 #2: mid-January 2027, after the one-card build runs well over winter break.
 
 ## Review suggestions (2026-11-17, not yet decided)
 

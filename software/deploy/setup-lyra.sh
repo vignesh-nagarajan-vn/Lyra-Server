@@ -10,7 +10,7 @@ SW="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"   # the repo's software/ f
 LLAMA_CPP_REF="${LLAMA_CPP_REF:-master}"   # pin a tag once the go/no-go build is known good
 ETC=/etc/lyra
 OPT=/opt/lyra
-STEPS_ALL=(packages swap user dirs llama lyrad config hwaccess docker sandbox gen services tailscale check)
+STEPS_ALL=(packages swap watchdog user dirs llama lyrad config hwaccess docker sandbox gen services tailscale check)
 
 log() { printf '\n== %s\n' "$*"; }
 die() { printf 'error: %s\n' "$*" >&2; exit 1; }
@@ -57,6 +57,36 @@ step_swap() {
   echo 'vm.swappiness = 10' > /etc/sysctl.d/99-lyra-swap.conf
   sysctl -q -p /etc/sysctl.d/99-lyra-swap.conf
   swapon --show
+}
+
+step_watchdog() {
+  log "hardware watchdog"
+  # systemd pets a hardware timer every 30 s. If the kernel or systemd freezes, the timer runs
+  # out and the board resets itself: Lyra recovers with nobody there (winter break). It does
+  # not catch a GPU hang that leaves Linux running. Ubuntu blacklists watchdog drivers from
+  # loading on their own; loading one by name still works. Z270: the chipset's iTCO timer,
+  # else the Nuvoton Super I/O's.
+  local m mod=""
+  if [[ ! -e /dev/watchdog0 ]]; then
+    for m in iTCO_wdt w83627hf_wdt; do
+      if modprobe "$m" 2>/dev/null && [[ -e /dev/watchdog0 ]]; then mod=$m; break; fi
+      modprobe -r "$m" 2>/dev/null || true
+    done
+    if [[ -z $mod ]]; then
+      echo "warning: no hardware watchdog found (check the BIOS); Lyra will not reboot on a freeze"
+      return 0
+    fi
+    echo "$mod" > /etc/modules-load.d/lyra-watchdog.conf
+  fi
+  install -d /etc/systemd/system.conf.d
+  cat > /etc/systemd/system.conf.d/lyra-watchdog.conf <<'CONF'
+[Manager]
+RuntimeWatchdogSec=60s
+RebootWatchdogSec=5min
+CONF
+  systemctl daemon-reexec
+  echo "watchdog: $(cat /sys/class/watchdog/watchdog0/identity 2>/dev/null || echo unknown)," \
+    "$(systemctl show -p RuntimeWatchdogUSec --value)"
 }
 
 step_user() {
