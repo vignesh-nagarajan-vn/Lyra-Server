@@ -1,3 +1,4 @@
+import datetime as dt
 import json
 import subprocess
 
@@ -87,7 +88,8 @@ def test_power_finds_cards_that_appear_late(example_cfg, tmp_path):
     from lyrad.hw import PowerController
 
     root = make_sysfs(tmp_path / "sys", gpus=())
-    pc = PowerController(example_cfg.power, example_cfg.fans, root)
+    noon = lambda: dt.datetime(2026, 11, 20, 12)  # noqa: E731 - outside quiet hours
+    pc = PowerController(example_cfg.power, example_cfg.fans, root, noon)
     assert pc.gpus == [] and "no amdgpu cards found" in pc.errors
     make_sysfs(tmp_path / "late", gpus=("0000:03:00.0",), fan_chip=None)
     late = tmp_path / "late" / "class" / "hwmon" / "hwmon2"
