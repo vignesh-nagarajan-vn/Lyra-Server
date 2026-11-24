@@ -29,7 +29,7 @@ Full spec, two GPUs (dGPU): [docs/lyra-spec-v4.pdf](docs/lyra-spec-v4.pdf). Star
 | Board/CPU/RAM | From Krish: MSI Z270 Gaming M5 (ATX, LGA1151, Z270), Core i7-6700K (4C/8T, HD 530 for setup video), 8 GB DDR4 (one G.Skill stick; he may have a second) | $0.00 |
 | CPU cooler | Thermalright Assassin X 120 Refined SE (Amazon B09LHBFPJ6). Bought 2026-11-22 ($19.38 with tax). Needed: the 6700K shipped without one. TF4 paste included, so no separate paste. 148 mm tall, case allows 170 mm | $17.90 |
 | 2nd 8 GB DDR4 | Used G.Skill Ripjaws V 8 GB DDR4-2400, eBay, free returns, not bought. ~50% chance Krish has a spare (then $0). New sticks are $62+ | $29.99 |
-| PSU | Corsair TX750M 750 W Gold, used, all cables, 4x 6+2-pin. Bought 2026-11-20 for $35 ($37.89 with tax); check all cables on arrival | $35.00 |
+| PSU | Corsair TX750M 750 W Gold, used, all cables, 4x 6+2-pin. Bought 2026-11-20 for $35 ($37.89 with tax). Listing photos show the older TX750 (CMPSU-750TX: non-modular, not Gold, ~15 years old) instead; see Status | $35.00 |
 | Case | NZXT H5 Flow (2024), black, non-RGB fans, CC-H52FB-01 (Amazon B0D2MK6NML). Bought 2026-11-22 ($64.94 with tax). ATX, 45 L (430 x 225 x 465 mm), 410 mm GPU, mesh front, bottom PSU, 120 mm front and rear fans included, top 2x 120/140. Replaces the Q300L V3 (mATX only; order cancelled 2026-11-21, not charged) | $59.99 |
 | SSD | Micron 1100 256 GB, used, SMART pass, no returns. Bought 2026-11-21 by $15 offer + $5.75 shipping ($22.46 with tax); run a SMART check on arrival | $20.75 |
 | Fans | ARCTIC P12 Pro PST 5-pack, black, new, Amazon (B0DJDDCG4M, bought 2026-11-20, $19.58 with tax). 2 in series on the duct, 2 top exhaust, 1 spare. Plus the case's 120 mm front and rear fans | $18.09 |
@@ -98,9 +98,11 @@ BIOS with one card, Ubuntu, llama.cpp (Vulkan), one-card thermal test + GPU 0 go
 
 Log every buy in [docs/purchases.md](docs/purchases.md): date, seller, item/shipping/tax, total paid. Cashback and promo credits go in its Credits table (status Pending or Confirmed) and are never subtracted from paid totals. No order numbers, addresses or payment methods (see Rules).
 
-## Status (2026-11-22)
+## Status (2026-11-24)
 
-MI25 #1 of 2 bought 2026-11-18 ($81.18 paid, $50 promo confirmed), arriving Nov 21-28. PSU bought 2026-11-20 ($37.89 paid), arriving Nov 24-Dec 1. Fans and cord bought 2026-11-20 on Amazon, arriving Nov 25-30. Micron 1100 SSD bought 2026-11-21 ($22.46 paid), arriving Nov 25-Dec 2. Case, cooler, SATA cable and tape bought 2026-11-22 on Amazon ($95.44 paid), arriving Nov 30. Total paid so far $262.56. "MI25 #1/#2" names the physical cards; "GPU 0/1" names roles.
+MI25 #1 of 2 bought 2026-11-18 ($81.18 paid, $50 promo confirmed), delivered 2026-11-23. PSU bought 2026-11-20 ($37.89 paid), arriving Nov 30. Fans and cord bought 2026-11-20 on Amazon, arriving Nov 25. Micron 1100 SSD bought 2026-11-21 ($22.46 paid), arriving Nov 30. Case, cooler, SATA cable and tape bought 2026-11-22 on Amazon ($95.44 paid), arriving Nov 30. Vignesh is away on break and picks everything up from the mailbox on Monday 2026-11-30. Total paid so far $262.56. "MI25 #1/#2" names the physical cards; "GPU 0/1" names roles.
+
+PSU not as described (found 2026-11-24): the eBay listing says TX750M, but its photos and box sticker show the older TX750 (CMPSU-750TX). Vignesh inspects it at pickup on 2026-11-30, then asks the seller for $25 back or a full return. If kept: count the 6+2-pin PCIe plugs (two per MI25), and watch the 12 V rail and fan noise in the thermal test. Update the spec pages once settled.
 
 Krish's parts (known 2026-11-21): MSI Z270 Gaming M5, i7-6700K, 8 GB DDR4. They pass every check except form factor: the board is ATX and the Q300L V3 takes mATX only. The Q300L order was cancelled by the seller on 2026-11-21, no charge. Power the board, CPU and RAM on the motherboard box first: BIOS update, memtest.
 
