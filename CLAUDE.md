@@ -6,6 +6,8 @@ Agent context for Lyra-Server. Read first every session.
 
 - Commit messages: short to moderate length. No Claude co-author trailer or any other sign of Claude involvement.
 - Notes and addenda to this file stay concise.
+- Every commit also updates any docs it makes stale (this file, README, `docs/`, spec pages), in that same commit.
+- README's "Problems I Faced, and What I Did" is for future employers: add notable problems and how they were handled, a few lines each.
 - This repo will be public. Never commit Vignesh's personal info: order numbers, shipping names or addresses, payment methods, card digits, gift card or account balances, or emails. Part prices and totals are fine.
 
 ## Goal
