@@ -6,11 +6,14 @@ Lyra is a compact AI server I'm building with my roommate Krish in our dorm in M
 - **Criteria:** cheap (<$500), capable (24/7 split workflow on separate GPUs), compact, quiet, aesthetic
 - **Status:** every part of the one-card build is bought: the first MI25, PSU, fans, power cord, SSD, an NZXT H5 Flow case and a CPU cooler ([purchase log](docs/purchases.md)). Krish supplies the board (an ATX MSI Z270 Gaming M5), an i7-6700K and 8 GB of RAM. Lyra starts on one MI25 running the big model; the second card comes in mid-January after it runs well over winter break. The software is built and tested against a mock model.
 
-### Problems I Faced, and What I Did
+<details>
+<summary><b>Problems I Faced, and What I Did</b></summary>
 
 - **The board didn't fit the case.** I ordered a Cooler Master Q300L V3 before Krish's parts were confirmed. His board turned out to be ATX, and the Q300L only takes mATX. The order was cancelled before it shipped, and I switched to the NZXT H5 Flow and added the CPU cooler the 6700K needed. Lesson: confirm the parts you design around before buying the parts that depend on them.
 - **A used PSU that didn't match its listing.** The eBay listing said Corsair TX750M (80 Plus Gold, semi-modular), but its photos and box sticker showed the original TX750: non-modular, not Gold, and about 15 years old, which matters for a server running 24/7. I'm asking the seller for a partial refund or a full return, with the lowest refund I'll accept worked out in advance against the cost of a replacement.
-- **Starting on one GPU instead of two.** To spread out the cost, Lyra starts on one MI25 and gets the second in January. Instead of hard-coding two cards, I added a single-GPU mode to the software: it detects how many cards are installed, sends bulk work to the one card, and switches to two-card mode by regenerating the config.
+- **Starting on one GPU instead of two.** Lyra starts on one MI25 and gets the second in January. That spreads out the cost, and it lets me test the build on one card first (cooling, power draw, the PSU, and which model GPU 0 runs) before buying the second. Instead of hard-coding two cards, I added a single-GPU mode to the software: it detects how many cards are installed, sends bulk work to the one card, and switches to two-card mode by regenerating the config.
+
+</details>
 
 ## Schematic
 
