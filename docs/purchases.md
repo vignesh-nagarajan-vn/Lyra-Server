@@ -1,11 +1,11 @@
 # Purchases
 
-Every part bought for Lyra. Prices are what was paid, tax included. Spec budget (v4, pre-tax) is $350.52 for two GPUs, $272.53 single-GPU.
+Every part bought for Lyra. Prices are what was paid, tax included. Spec budget (v4, pre-tax) is $320.53 for two GPUs, $242.54 single-GPU, now that Krish supplies 16 GB of RAM.
 
 | Date | Part | Seller | Item | Shipping | Tax | Paid | Notes |
 |---|---|---|---|---|---|---|---|
 | 2026-11-18 | AMD Radeon Instinct MI25 16 GB (MI25 #1 of 2) | eBay: animuscompute | $74.99 | Free | $6.19 | $81.18 | USPS Ground Advantage, delivered 2026-11-23. $50 back via Capital One Shopping promo (confirmed). |
-| 2026-11-20 | Corsair TX750M 750 W Gold PSU, used, all cables | eBay: anthonykvothe | $35.00 | Free | $2.89 | $37.89 | Offer accepted. USPS Ground Advantage, arrives Nov 30. Returns through 2026-12-31. Not as described: listing says TX750M, but its photos show the older TX750 (CMPSU-750TX box sticker), non-modular, not Gold, ~15 years old. Inspect at pickup on 2026-11-30, then ask the seller for $25 back or a return. |
+| 2026-11-20 | Corsair TX750M 750 W Gold PSU, used, all cables | eBay: anthonykvothe | $35.00 | Free | $2.89 | $37.89 | Offer accepted. USPS Ground Advantage, arrives Nov 30. Returns through 2026-12-31. Not as described: listing says TX750M, but its photos show the older TX750 (CMPSU-750TX box sticker), non-modular, not Gold, ~15 years old. Confirmed at pickup on 2026-11-30: label CMPSU-750TX, non-modular, 80+ Bronze ([box](images/psu-tx750-box.webp), [unit](images/psu-tx750-unit.webp)). Asked the seller on 2026-11-30 for a $25 partial refund, or else a full return. Waiting on a reply. Has 4x 6+2-pin PCIe plugs. |
 | 2026-11-20 | ARCTIC P12 Pro PST 5-pack, black | Amazon (sold by ARCTIC Inc) | $18.09 | Free | $1.49 | $19.58 | Arrives Nov 25. Tax split from a mixed order at 8.25%. |
 | 2026-11-20 | Amazon Basics 6 ft C13 power cord | Amazon | $5.55 | Free | $0.46 | $6.01 | Same order as the fans. |
 | 2026-11-21 | Micron 1100 256 GB SATA SSD, used | eBay: alliancecontractinggroup | $15.00 | $5.75 | $1.71 | $22.46 | Offer accepted. No returns. USPS Ground Advantage, arrives Nov 30. |
@@ -16,7 +16,7 @@ Every part bought for Lyra. Prices are what was paid, tax included. Spec budget 
 
 **Total paid:** $262.56
 
-Everything is picked up from the mailbox on 2026-11-30 (away on break until then).
+Picked up from the mailbox on 2026-11-30. The case had not arrived yet.
 
 ## Cancelled
 

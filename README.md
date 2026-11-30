@@ -4,14 +4,14 @@ Lyra is a compact AI server I'm building with my roommate Krish in our dorm in M
 
 - **Naming:** each MI25 runs a Vega 10 chip, and Vega is the brightest star in the constellation Lyra.
 - **Criteria:** cheap (<$500), capable (24/7 split workflow on separate GPUs), compact, quiet, aesthetic
-- **Status:** every part of the one-card build is bought: the first MI25, PSU, fans, power cord, SSD, an NZXT H5 Flow case and a CPU cooler ([purchase log](docs/purchases.md)). Krish supplies the board (an ATX MSI Z270 Gaming M5), an i7-6700K and 8 GB of RAM. Lyra starts on one MI25 running the big model; the second card comes in mid-January after it runs well over winter break. The software is built and tested against a mock model.
+- **Status:** every part of the one-card build is bought: the first MI25, PSU, fans, power cord, SSD, an NZXT H5 Flow case and a CPU cooler ([purchase log](docs/purchases.md)). Krish supplies the board (an ATX MSI Z270 Gaming M5), an i7-6700K and 16 GB of RAM. The build starts after winter break, on one MI25 running the big model; the second card comes after it runs well for about a month and a half. The software is built and tested against a mock model.
 
 <details>
 <summary><b>Problems I Faced, and What I Did</b></summary>
 
 - **The board didn't fit the case.** I ordered a Cooler Master Q300L V3 before Krish's parts were confirmed. His board turned out to be ATX, and the Q300L only takes mATX. The order was cancelled before it shipped, and I switched to the NZXT H5 Flow and added the CPU cooler the 6700K needed. Lesson: confirm the parts you design around before buying the parts that depend on them.
-- **A used PSU that didn't match its listing.** The eBay listing said Corsair TX750M (80 Plus Gold, semi-modular), but its photos and box sticker showed the original TX750: non-modular, not Gold, and about 15 years old, which matters for a server running 24/7. I'm asking the seller for a partial refund or a full return, with the lowest refund I'll accept worked out in advance against the cost of a replacement.
-- **Starting on one GPU instead of two.** Lyra starts on one MI25 and gets the second in January. That spreads out the cost, and it lets me test the build on one card first (cooling, power draw, the PSU, and which model GPU 0 runs) before buying the second. Instead of hard-coding two cards, I added a single-GPU mode to the software: it detects how many cards are installed, sends bulk work to the one card, and switches to two-card mode by regenerating the config.
+- **A used PSU that didn't match its listing.** The eBay listing said Corsair TX750M (80 Plus Gold, semi-modular), but its photos and box sticker showed the original TX750: non-modular, not Gold, and about 15 years old, which matters for a server running 24/7 ([box](docs/images/psu-tx750-box.webp), [unit](docs/images/psu-tx750-unit.webp)). Electrically it still has plenty of headroom for two cards at the 140 W cap, so I'm keeping it and asking the seller for a partial refund, and the thermal test watches its 12 V rail and noise in case its age shows.
+- **Starting on one GPU instead of two.** Lyra starts on one MI25 and gets the second once that runs well. That spreads out the cost, and it lets me test the build on one card first (cooling, power draw, the PSU, and which model GPU 0 runs) before buying the second. Instead of hard-coding two cards, I added a single-GPU mode to the software: it detects how many cards are installed, sends bulk work to the one card, and switches to two-card mode by regenerating the config.
 
 </details>
 
@@ -22,7 +22,7 @@ Lyra is a compact AI server I'm building with my roommate Krish in our dorm in M
 Two passive AMD Radeon Instinct MI25 cards (16 GB HBM2 each, 32 GB total) sit in an NZXT H5 Flow, an ATX mid-tower with a mesh front. A 3D-printed duct with a divider feeds each card its own airflow channel. Full parts list, prices and risks: [Lyra spec v4](docs/lyra-spec-v4.pdf). Earlier versions are in [docs/archive-specs](docs/archive-specs/).
 
 - **sGPU (single GPU):** the starting build, one MI25 running the big model for all work ([spec v4-single](docs/lyra-spec-v4-single.pdf)).
-- **dGPU (dual GPU):** the full build from mid-January, a main and a bulk model on separate cards ([spec v4](docs/lyra-spec-v4.pdf)).
+- **dGPU (dual GPU):** the full build once card 2 is in, a main and a bulk model on separate cards ([spec v4](docs/lyra-spec-v4.pdf)).
 
 ## Functionality
 
