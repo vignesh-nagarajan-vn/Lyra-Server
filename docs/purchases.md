@@ -1,6 +1,25 @@
 # Purchases
 
-Every part bought for Lyra. Prices are what was paid, tax included. Spec budget (v4) is $296.36 for two GPUs, $218.37 single-GPU, with Krish's 16 GB of RAM and the PSU at its $10.83 net cost.
+Every part bought for Lyra. Prices are what was paid, tax included. Spec budget (v4) is $295.53 for two GPUs, $217.54 single-GPU, pre-tax, with Krish's 16 GB of RAM and the PSU at its $10.00 pre-tax net cost ($10.83 with tax).
+
+## Where the money goes
+
+The v4 two-GPU spec, $295.53 before tax. The board, CPU and RAM come from Krish at $0, so they aren't in the chart.
+
+```mermaid
+pie showData
+    title Lyra v4 budget by component ($295.53, pre-tax)
+    "GPUs (2x MI25)" : 149.98
+    "Case (NZXT H5 Flow)" : 59.99
+    "SSD (Micron 1100)" : 20.75
+    "Fans (ARCTIC P12 Pro 5-pack)" : 18.09
+    "CPU cooler" : 17.90
+    "Cord, SATA cables, tape" : 15.82
+    "PSU (TX750, net)" : 10.00
+    "Printed duct (est.)" : 3.00
+```
+
+## Bought
 
 | Date | Part | Seller | Item | Shipping | Tax | Paid | Notes |
 |---|---|---|---|---|---|---|---|
