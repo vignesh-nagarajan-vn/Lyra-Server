@@ -17,6 +17,21 @@ Lyra is a compact AI server I'm building with my roommate Krish in our dorm in M
 
 </details>
 
+<details>
+<summary><b>How It Stacks Up Against the Criteria</b></summary>
+
+<p></p>
+
+| Criterion | Goal | What I did |
+|---|---|---|
+| Cheap | Under $500 | Used MI25s at $74.99 each, a used SSD, a $10 used PSU, and Krish's board, CPU and RAM for free. $295.53 before tax, 59% of the budget. |
+| Capable | Real models in a split workflow, 24/7 | Gemma 4 26B-A4B on one card for main work, Gemma 4 E4B on the other for bulk. Claude or the gateway routes, so no GPU runs a router model. |
+| Compact | Fits in a dorm | A 45 L NZXT H5 Flow, since Krish's board is ATX. Bigger than I planned. |
+| Quiet | A hum at max load | Cards capped at 140 W of 300 W (110 W in quiet hours), a split duct with its own fan channel per card, and fan curves run by `lyrad`. |
+| Aesthetic | Clean and understated | Black mesh front, glass side, non-RGB fans and black cables. |
+
+</details>
+
 ## Schematic
 
 ![Lyra build schematic](docs/images/lyra-build-schematic.png)
