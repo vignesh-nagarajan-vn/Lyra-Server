@@ -52,7 +52,7 @@
 
 <h1>Lyra: a quiet AI box (2&times; AMD MI25 in an NZXT H5 Flow)</h1>
 <p><b>Why &ldquo;Lyra&rdquo;:</b> each MI25 runs AMD&rsquo;s <i>Vega 10</i> chip, and Vega is the brightest star in the constellation Lyra. Hostname <code>lyra</code>: Claude Code reaches it through the <code>lyrac</code> plugin, and any other tool through <code>http://lyra:4000/v1</code>.</p>
-<div class="sub">Spec v4 (Nov 21, 2026) &middot; prices checked Nov 17&ndash;21 &middot; shipping included &middot; 45 L case &middot; 140 W cap</div>
+<div class="sub">Spec v4 (Nov 21, 2026, updated Nov 30) &middot; prices checked Nov 17&ndash;21 &middot; shipping included &middot; 45 L case &middot; 140 W cap</div>
 
 <table>
   <tr><th style="width:15%">Part</th><th style="width:30%">Listing (click to open)</th><th>Why / notes</th><th class="num" style="width:8%">Shipped</th></tr>
@@ -60,17 +60,14 @@
       <td><a href="https://www.ebay.com/itm/278212490817">MI25 16GB HBM2</a> &middot; animuscompute &middot; $74.99 ea &middot; returns OK</td>
       <td>Cheapest US listing, used. Card 1 bought Nov 18 ($81.18 with tax, $50 promo back); card 2 still to buy.</td><td class="num">$149.98</td></tr>
   <tr><td>Board + CPU + RAM <span class="chg">(known)</span></td>
-      <td>From Krish: MSI Z270 Gaming M5 (ATX) &middot; Intel Core i7-6700K &middot; 8 GB DDR4 (one G.Skill stick)</td>
+      <td>From Krish: MSI Z270 Gaming M5 (ATX) &middot; Intel Core i7-6700K &middot; 16 GB DDR4 (2&times; 8 GB)</td>
       <td>Free. Passes every check below except size (ATX), so the case changed.</td><td class="num">$0.00</td></tr>
   <tr><td>CPU cooler <span class="chg">(new)</span></td>
       <td><a href="https://www.amazon.com/dp/B09LHBFPJ6">Thermalright Assassin X 120 Refined SE</a> &middot; Amazon</td>
       <td>The 6700K shipped without one. TF4 paste included, so no separate paste. 148 mm tall (case allows 170 mm). Bought Nov 22 ($19.38 with tax).</td><td class="num">$17.90</td></tr>
-  <tr><td>2nd 8 GB DDR4 <span class="chg">(new)</span></td>
-      <td><a href="https://www.ebay.com/itm/800849663899">G.Skill Ripjaws V 8 GB DDR4-2400 (used)</a> &middot; eBay &middot; free returns</td>
-      <td>16 GB, dual channel. ~50% chance Krish has a spare ($0 then). New sticks run $62+ now.</td><td class="num">$29.99</td></tr>
-  <tr><td>Power supply</td>
-      <td><a href="https://www.ebay.com/itm/407349960754">Corsair TX750M (750 W, 80+ Gold, semi-modular)</a> &middot; used, boxed with all cables &middot; 30-day returns</td>
-      <td>4&times; 6+2-pin PCIe on 2 cables, one cable per card. Bought Nov 20 for $35 by offer ($37.89 with tax).</td><td class="num">$35.00</td></tr>
+  <tr><td>Power supply <span class="chg">(changed)</span></td>
+      <td><a href="https://www.ebay.com/itm/407349960754">Listed as a TX750M Gold</a>; <b>arrived as the older Corsair TX750</b> (CMPSU-750TX): 80+ Bronze, non-modular, ~15 years old</td>
+      <td>One 62 A 12 V rail, 4&times; 6+2-pin PCIe (two per card). $35 by offer ($37.89 with tax); keeping it, $25 refund requested.</td><td class="num">$35.00</td></tr>
   <tr><td>Case <span class="chg">(changed)</span></td>
       <td><a href="https://www.amazon.com/dp/B0D2MK6NML">NZXT H5 Flow (2024), black (new)</a> &middot; Amazon &middot; CC-H52FB-01</td>
       <td>ATX, 45 L, 7 slots, 410 mm GPU, mesh front, 120 mm front and rear fans included. Same price at Newegg and Best Buy. Replaces the mATX-only Q300L V3 (cancelled Nov 21, not charged). Bought Nov 22 ($64.94 with tax).</td><td class="num">$59.99</td></tr>
@@ -86,15 +83,15 @@
   <tr><td>GPU duct</td>
       <td>3D-printed, CAD from measured parts</td>
       <td>Split duct: one airflow channel per card.</td><td class="num">~$3</td></tr>
-  <tr class="total"><td colspan="3">Total (pre-tax)</td><td class="num">$350.52</td></tr>
+  <tr class="total"><td colspan="3">Total (pre-tax)</td><td class="num">$320.53</td></tr>
 </table>
-<div class="callout">Sales tax extra. <b>Bought so far:</b> MI25 #1, PSU, fans, cord, SSD, case, cooler, SATA cable and tape ($262.56 paid with tax). <b>Still to buy:</b> MI25 #2, RAM stick (unless Krish has one), duct print. Up $77.16 from v3: case +$19.00, cooler +$17.90, RAM +$29.99, SATA cable and tape +$10.27. The first build is single-GPU: see spec v4-single.</div>
+<div class="callout">Sales tax extra. <b>Bought so far:</b> MI25 #1, PSU, fans, cord, SSD, case, cooler, SATA cable and tape ($262.56 paid with tax). <b>Still to buy:</b> MI25 #2, duct print. Krish supplies 16 GB of RAM, so no stick to buy. Up $47.17 from v3: case +$19.00, cooler +$17.90, SATA cable and tape +$10.27. The first build is single-GPU: see spec v4-single.</div>
 
 <h2>Parts from Krish: how they check out</h2>
 <table>
   <tr><td style="width:13%"><b>Motherboard</b></td><td><b>MSI Z270 Gaming M5</b>, ATX, LGA1151 &middot; <b>two armored x16 slots at positions 1 and 4</b>, x8/x8 from the CPU (confirm in the manual), so the cards get a one-slot air gap &middot; <b>Above 4G memory</b> and <b>AC power-loss restore</b> in BIOS &middot; HDMI/DP for the CPU&rsquo;s graphics &middot; Gigabit Ethernet &middot; fan control via the in-kernel <code>nct6775</code> driver</td></tr>
   <tr><td><b>CPU</b></td><td><b>Core i7-6700K</b>: 4C/8T, 91 W &middot; <b>HD 530 graphics</b> for setup (the MI25s have no display outputs) &middot; plenty for the services and embeddings &middot; <b>no cooler</b>, so one is in the parts list</td></tr>
-  <tr><td><b>RAM</b></td><td><b>8 GB DDR4</b>, one stick in DIMMA2 &middot; enough to start but tight with all the services &middot; a 2nd stick in B2 makes 16 GB &middot; run memtest86 once</td></tr>
+  <tr><td><b>RAM</b></td><td><b>16 GB DDR4</b>, 2&times; 8 GB in DIMMA2 and DIMMB2 (dual channel) &middot; room for the services and a ~8 GB sandbox &middot; run memtest86 once</td></tr>
 </table>
 
 <h2>Compatibility and risk check</h2>
@@ -103,6 +100,7 @@
   <li><b>Slots:</b> card 1 in position 1 and card 2 in position 4, both x8 from the CPU, with one empty slot between them for air. Card 2 ends above the bottom-edge front-panel headers.</li>
   <li><b>BIOS, with one card in:</b> update it, turn on <b>Above 4G memory</b> (Advanced &rarr; PCI Subsystem), set <b>Initiate Graphic Adapter &rarr; IGD</b> and <b>Restore after AC Power Loss &rarr; Power On</b>.</li>
   <li><b>Fit:</b> 267 mm card + ~40&ndash;45 mm duct + 2&times; 25 mm fans &asymp; 360 mm of the H5 Flow&rsquo;s 410 mm, so the included front fan still fits. Measure first. Use a SATA port the duct does not block; leave the M.2 slot under card 2 empty. Load ~350&ndash;400 W; measure idle draw.</li>
+  <li><b>PSU age:</b> ~15 years, no warranty. In the thermal test, watch +12 V (11.4 V minimum), fan noise and coil whine.</li>
   <li><b>Network:</b> wired Ethernet into a dorm port (it may need MAC registration). A USB Wi-Fi adapter is the fallback.</li>
 </ul>
 
@@ -128,7 +126,7 @@
     <h4>Airflow</h4>
     <p>Mesh front &rarr; the case&rsquo;s 120&nbsp;mm front fan &rarr; two P12 Pro fans in series &rarr; split duct, one channel per card &rarr; out through the card brackets. The 120&nbsp;mm rear fan and two top fans pull out the rest; the spare P12 can go in a bottom mount as extra intake.</p>
     <h4>Power</h4>
-    <p>One 6+2-pin PCIe cable per card. 140&nbsp;W cap per card (110&nbsp;W in quiet hours); ~350&ndash;400&nbsp;W total under load, about half the 750&nbsp;W PSU, where Gold units run most efficiently.</p>
+    <p>Two 6+2-pin PCIe plugs per card. 140&nbsp;W cap per card (110&nbsp;W in quiet hours); ~350&ndash;400&nbsp;W total under load, about half the 750&nbsp;W PSU.</p>
     <h4>Fan control</h4>
     <p><code>lyrad</code> sets the duct and top fans from the hotter of junction and memory temperature every 5&nbsp;s, capped at 55% in quiet hours (23:00&ndash;08:00). At 100&nbsp;&deg;C junction or 90&nbsp;&deg;C memory: fans 100%, power caps to minimum. The BIOS fan curve is the fallback.</p>
     <h4>Slots and storage</h4>
@@ -194,7 +192,7 @@
 
 <h2>Additional info</h2>
 <ul>
-  <li><b>Cable safety:</b> never use modular cables from another PSU model. The wrong pinout can destroy the cards.</li>
+  <li><b>Cable safety:</b> the PSU&rsquo;s cables are fixed. Its 8-pin EPS/CPU plugs go only to the board, never to a card: the pinout differs.</li>
   <li><b>If Krish&rsquo;s board fails on test:</b> the 6700K needs a 100- or 200-series board (Z170, B150, Z270, B250). Look for two full-length x16 slots with a slot between them, Above 4G Decoding and AC power-loss restore.</li>
 </ul>
 </div>

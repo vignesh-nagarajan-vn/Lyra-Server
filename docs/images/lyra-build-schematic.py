@@ -133,7 +133,7 @@ for k, full in ((1, True), (2, False), (3, False), (4, True), (5, False), (6, Tr
 poly([P(200, TRAY - 5, 150), P(165, TRAY - 5, 150), P(165, TRAY - 5, 200), P(200, TRAY - 5, 200)],
      "#3c6a56", "#16382b", 0.8)
 
-# PSU (TX750M 160 x 150 x 86) bottom rear, and empty bottom fan mount
+# PSU (TX750 160 x 150 x 86) bottom rear, and empty bottom fan mount
 box(10, 170, 35, 185, 3, 89, "#3a3d40", "#4a4e52", "#2f3235")
 poly([P(320, 50, 0.5), P(200, 50, 0.5), P(200, 170, 0.5), P(320, 170, 0.5)], "none", "#8a9097", 1.2,
      'stroke-dasharray="5 4"')
@@ -151,8 +151,9 @@ for i in range(1, 12):
     hh = socket_h - 62 + i * 10.3
     line(P(socket_d + 35, TRAY - 148, hh), P(socket_d - 36, TRAY - 148, hh), "#80868b", 0.9)
 
-# RAM: one 8 GB stick (DIMM slot A2)
-box(178, 186, TRAY - 42, TRAY - 4, 300, 433, "#2b2e31", "#1b1d1f", "#1b1d1f", "#111")
+# RAM: two 8 GB sticks (DIMM slots A2 and B2)
+for d0 in (178, 197):
+    box(d0, d0 + 8, TRAY - 42, TRAY - 4, 300, 433, "#2b2e31", "#1b1d1f", "#1b1d1f", "#111")
 
 # top exhaust fans (2x P12), see-through so the cooler shows
 out.append('<g opacity="0.55">')
@@ -215,16 +216,16 @@ def spread(items, gap=34):
 left = [
     ("2× top exhaust fans", P(185, 45, H - 2)),
     ("Rear exhaust fan (120 mm, included)", P(13, 40, 360)),
-    ("CPU cooler + TF4 paste (to buy)", P(socket_d - 36, TRAY - 148, socket_h + 20)),
+    ("CPU cooler + TF4 paste", P(socket_d - 36, TRAY - 148, socket_h + 20)),
     ("Hot air out card brackets", P(-60, 150, (c1[1] + c1[2]) / 2)),
     ("MI25 #1 · slot 1 · 140 W", P(90, CARD_W0, (c1[1] + c1[2]) / 2)),
-] + ([("Slot 4 empty until card 2 (mid-January)", P(1, 114, slot_h(5) - 8))] if SINGLE else [
+] + ([("Slot 4 empty until card 2", P(1, 114, slot_h(5) - 8))] if SINGLE else [
     ("MI25 #2 · slot 4 · one-slot air gap", P(90, CARD_W0, (c2[1] + c2[2]) / 2))]) + [
     ("750 W PSU (bottom rear)", P(10, 35, 50)),
     ("Bottom fan mount (spare fan can go here)", P(260, 50, 0.5)),
 ]
 right = [
-    ("2× 8 GB DDR4 (Krish's + a 2nd stick)", P(186, TRAY - 42, 420)),
+    ("2× 8 GB DDR4 (from Krish)", P(205, TRAY - 42, 420)),
     ("MSI Z270 Gaming M5, ATX (from Krish)", P(240, TRAY - 4, 420)),
 ] + ([] if SINGLE else [("Printed duct with divider", P(300, 150, (c1[2] + FH1) / 2))]) + [
     ("2× 120 mm fans zip-tied to the card" if SINGLE else "2× 120 mm fans in series (push)",

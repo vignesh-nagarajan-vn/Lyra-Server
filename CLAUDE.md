@@ -21,9 +21,9 @@ A home AI server that any of Vignesh's devices (and friends) can reach to offloa
 - Most important: runs real models in a split workflow: a main worker and a bulk worker on separate GPUs. Claude (or the gateway) does the routing, so no GPU is spent on a router model.
 - Model choice: the most capable models that fit without a real quality loss (native 4-bit or QAT, no aggressive quants).
 
-## Current spec: v4 (2026-11-21)
+## Current spec: v4 (2026-11-21, updated 2026-11-30)
 
-Full spec, two GPUs (dGPU): [docs/lyra-spec-v4.pdf](docs/lyra-spec-v4.pdf). Starting build, one GPU (sGPU): [docs/lyra-spec-v4-single.pdf](docs/lyra-spec-v4-single.pdf) ($272.53: one MI25, fans zip-tied to the card, no printed duct). Each is built from its `.html` (print to PDF with headless Edge or Chrome). Prices checked 2026-11-17 to 2026-11-21: eBay live; Amazon and Newegg through PCPartPicker (Amazon blocks automated browsing and camelcamelcamel shows a bot check). Rule: buy from Amazon when it matches or beats eBay and Newegg, then Newegg; prefer new when it costs about the same as used. v4 swaps in Krish's ATX board, the NZXT H5 Flow and a CPU cooler. Old versions go in `docs/archive-specs/`.
+Full spec, two GPUs (dGPU): [docs/lyra-spec-v4.pdf](docs/lyra-spec-v4.pdf). Starting build, one GPU (sGPU): [docs/lyra-spec-v4-single.pdf](docs/lyra-spec-v4-single.pdf) ($242.54: one MI25, fans zip-tied to the card, no printed duct). Each is built from its `.html` (print to PDF with headless Edge or Chrome; pass a fresh `--user-data-dir` if Edge is already open, or it writes nothing; check page counts after: 2, 2, and 1 for the spec sheet). Prices checked 2026-11-17 to 2026-11-21: eBay live; Amazon and Newegg through PCPartPicker (Amazon blocks automated browsing and camelcamelcamel shows a bot check). Rule: buy from Amazon when it matches or beats eBay and Newegg, then Newegg; prefer new when it costs about the same as used. v4 swaps in Krish's ATX board, the NZXT H5 Flow and a CPU cooler. Old versions go in `docs/archive-specs/`.
 
 | Part | Choice | Price |
 |---|---|---|
@@ -119,7 +119,6 @@ The one-card build has every part once the case arrives. Optional: more zip ties
 
 ## Open work
 
-- Spec pages (v4, v4-single, spec sheet) and the schematic still show 8 GB + a 2nd stick, a TX750M Gold and card 2 in mid-January. Refresh them and their PDFs/PNGs.
 - Duct CAD (two-channel, covers both card ends, cards in slots 1 and 4). Design from measured parts, not spec sheets.
 - sGPU on hardware: check auto-detection picks sGPU with one card, and that `lyra-bulk` answers through GPU 0. With card 2: rerun `gen services` and confirm dGPU.
 - First run on hardware: `software/deploy/setup-lyra.sh`, then bench, eval and fan control on the real cards. None of it has run on Linux or an MI25 yet.
