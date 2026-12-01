@@ -23,19 +23,19 @@ A home AI server that any of Vignesh's devices (and friends) can reach to offloa
 
 ## Current spec: v4 (2026-11-21, updated 2026-11-30)
 
-Full spec, two GPUs (dGPU): [docs/lyra-spec-v4.pdf](docs/lyra-spec-v4.pdf). Starting build, one GPU (sGPU): [docs/lyra-spec-v4-single.pdf](docs/lyra-spec-v4-single.pdf) ($242.54: one MI25, fans zip-tied to the card, no printed duct). Each is built from its `.html` (print to PDF with headless Edge or Chrome; pass a fresh `--user-data-dir` if Edge is already open, or it writes nothing; check page counts after: 2, 2, and 1 for the spec sheet). Prices checked 2026-11-17 to 2026-11-21: eBay live; Amazon and Newegg through PCPartPicker (Amazon blocks automated browsing and camelcamelcamel shows a bot check). Rule: buy from Amazon when it matches or beats eBay and Newegg, then Newegg; prefer new when it costs about the same as used. v4 swaps in Krish's ATX board, the NZXT H5 Flow and a CPU cooler. Old versions go in `docs/archive-specs/`.
+Full spec, two GPUs (dGPU): [docs/lyra-spec-v4.pdf](docs/lyra-spec-v4.pdf). Starting build, one GPU (sGPU): [docs/lyra-spec-v4-single.pdf](docs/lyra-spec-v4-single.pdf) ($218.37: one MI25, fans zip-tied to the card, no printed duct). Each is built from its `.html` (print to PDF with headless Edge or Chrome; pass a fresh `--user-data-dir` if Edge is already open, or it writes nothing; check page counts after: 2, 2, and 1 for the spec sheet). Prices checked 2026-11-17 to 2026-11-21: eBay live; Amazon and Newegg through PCPartPicker (Amazon blocks automated browsing and camelcamelcamel shows a bot check). Rule: buy from Amazon when it matches or beats eBay and Newegg, then Newegg; prefer new when it costs about the same as used. v4 swaps in Krish's ATX board, the NZXT H5 Flow and a CPU cooler. Old versions go in `docs/archive-specs/`.
 
 | Part | Choice | Price |
 |---|---|---|
 | GPUs | 2x AMD Radeon Instinct MI25 16 GB HBM2 (used, passive) | $149.98 |
 | Board/CPU/RAM | From Krish: MSI Z270 Gaming M5 (ATX, LGA1151, Z270), Core i7-6700K (4C/8T, HD 530 for setup video), 16 GB DDR4 (2x 8 GB, confirmed 2026-11-30) | $0.00 |
 | CPU cooler | Thermalright Assassin X 120 Refined SE (Amazon B09LHBFPJ6). Bought 2026-11-22 ($19.38 with tax). Needed: the 6700K shipped without one. TF4 paste included, so no separate paste. 148 mm tall, case allows 170 mm | $17.90 |
-| PSU | Corsair TX750 (CMPSU-750TX) 750 W, 80+ Bronze, non-modular, ~15 years old, used. Listed as a TX750M Gold. Bought 2026-11-20 for $35 ($37.89 with tax). Keeping it and asking the seller for a partial refund; see Status | $35.00 |
+| PSU | Corsair TX750 (CMPSU-750TX) 750 W, 80+ Bronze, non-modular, ~15 years old, used. Listed as a TX750M Gold. Bought 2026-11-20 for $35 ($37.89 with tax). Kept for a $25 partial refund ($27.06 with tax). Specs use the $10.83 net cost; see Status | $10.83 |
 | Case | NZXT H5 Flow (2024), black, non-RGB fans, CC-H52FB-01 (Amazon B0D2MK6NML). Bought 2026-11-22 ($64.94 with tax). ATX, 45 L (430 x 225 x 465 mm), 410 mm GPU, mesh front, bottom PSU, 120 mm front and rear fans included, top 2x 120/140. Replaces the Q300L V3 (mATX only; order cancelled 2026-11-21, not charged) | $59.99 |
 | SSD | Micron 1100 256 GB, used, SMART pass, no returns. Bought 2026-11-21 by $15 offer + $5.75 shipping ($22.46 with tax); run a SMART check on arrival | $20.75 |
 | Fans | ARCTIC P12 Pro PST 5-pack, black, new, Amazon (B0DJDDCG4M, bought 2026-11-20, $19.58 with tax). 2 in series on the duct, 2 top exhaust, 1 spare. Plus the case's 120 mm front and rear fans | $18.09 |
 | Other | Amazon Basics 6 ft C13 cord (B072BYGKZZ) $5.55 (bought 2026-11-20). Cable Matters 3-pack SATA III cable, 90 degree, black, 18 in $6.99, and Scotch 700 electrical tape $3.28 for the card-fan gaps (both bought 2026-11-22). 3D-printed split GPU duct ~$3 | ~$18.82 |
-| **Total** | | **$320.53** |
+| **Total** | | **$296.36** |
 
 Name: MI25 is Vega 10, Vega is the brightest star in Lyra. Hostname `lyra`.
 
@@ -106,7 +106,7 @@ MI25 #1 of 2 bought 2026-11-18 ($81.18 paid, $50 promo confirmed), delivered 202
 
 Picked up 2026-11-30: MI25, SSD, fans, cooler, cord and SATA cables all fine. The case had not arrived yet.
 
-PSU not as described (found 2026-11-24, confirmed 2026-11-30): the eBay listing says TX750M, but the unit is the older TX750 (label CMPSU-750TX, non-modular, 80+ Bronze, ~15 years old). Decided 2026-11-30: keep it for a $25 partial refund, else return it. Message sent to the seller 2026-11-30, waiting on a reply. Accept $15 or more. Returns run through 2026-12-31, so settle before then and run a paperclip test before accepting. The unit has 4x 6+2-pin PCIe plugs (box and unit checked), enough for two MI25s.
+PSU not as described (found 2026-11-24, confirmed 2026-11-30): the eBay listing says TX750M, but the unit is the older TX750 (label CMPSU-750TX, non-modular, 80+ Bronze, ~15 years old). Settled 2026-11-30: the seller accepted a $25 partial refund ($27.06 with tax, confirmed 2026-11-30, in purchases.md Credits). Run a paperclip test soon, while the return window (through 2026-12-31) is still open. The unit has 4x 6+2-pin PCIe plugs (box and unit checked), enough for two MI25s.
 
 Krish's parts (known 2026-11-21, RAM updated 2026-11-30): MSI Z270 Gaming M5, i7-6700K, 16 GB DDR4 (2x 8 GB). Krish left them at home, so the build and first tests wait until after winter break (January 2027). They pass every check except form factor: the board is ATX and the Q300L V3 takes mATX only. The Q300L order was cancelled by the seller on 2026-11-21, no charge. Power the board, CPU and RAM on the motherboard box first: BIOS update, memtest.
 
