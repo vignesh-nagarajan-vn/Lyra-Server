@@ -53,7 +53,7 @@ Details: [docs/architecture.md](docs/architecture.md) and [docs/lyra-software.md
 | GPU 1, slot 4 | 8081 | Bulk worker, routing for friends and workflows | One Gemma 4 E4B Q8_0 (8.2 GB), 4 slots. Not two copies |
 | CPU | 8082 | Embeddings for `lyrad` search | Qwen3-Embedding-0.6B Q8_0 (~640 MB, 8K context in `lyra.toml`) |
 
-One-card phase (build after winter break, January 2027): only MI25 #1, in slot 1, running the big model (GPU 0's Gemma 4 26B or the GPT-OSS-20B fallback). No bulk worker; bulk jobs go to the same model. Card 2 and the E4B bulk worker come after about a month and a half of stable running on one card.
+One-card phase (build after winter break, January 2027): only MI25 #1, in slot 1, running the big model (GPU 0's Gemma 4 26B or the GPT-OSS-20B fallback). No bulk worker; bulk jobs go to the same model. Card 2 and the E4B bulk worker come after about a month and a half of stable running on one card. That is the earliest: used MI25 16 GB prices shot up (2026-12-26), so Lyra may stay on one GPU for longer.
 
 GPU 0 go/no-go, on the card at 140 W, against GPT-OSS-20B ([docs/benchmarks.md](docs/benchmarks.md)). Gemma stays only if it loads with flash attention at 32K or more, gives correct output on fixed prompts, generates at least 25 tok/s and 70% of GPT-OSS's speed, reads prompts at 200 tok/s or more, and beats GPT-OSS on our tasks. Any miss: GPT-OSS-20B.
 
